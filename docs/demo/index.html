@@ -1,0 +1,1543 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101211">
+<title>Anilha Treinos</title>
+<meta name="claude:search" content="Demonstração de um aplicativo web para personal trainers, com visão do personal e visão do aluno. Programação de treinos, progressão de cargas, relatório semanal comparado, peso, metas, receitas e frase do dia, em preto e verde elétrico.">
+<style>
+/* Cores e fonte medidas no protótipo do ChatGPT: verde elétrico nos destaques, verde escuro nos botões, fonte do próprio aparelho. Um tema só, escuro. */
+:root{color-scheme:dark;--fundo:#101211;--barra:#171d18;--cartao:#202820;--cartao2:#354330;--ativo:#293628;--linha:#303832;--tinta:#ededed;--suave:#aab5ac;--verde:#b8f34a;--botao:#008635;--atencao:#d8a657;--perigo:#ff8a80;--fonte:-apple-system,system-ui,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{background:var(--fundo)}body{margin:0;background:var(--fundo);color:var(--tinta);font:400 16px/1.5 var(--fonte);overflow-x:clip}
+h1,h2,h3,p{margin:0}h1{font:600 26px/1.2 var(--fonte);color:#fff;text-wrap:balance;overflow-wrap:anywhere}h2{font-size:18px;line-height:1.3;font-weight:600;color:#fff}h3{font-size:16px;font-weight:600}
+a{color:var(--verde)}.marca{display:inline-flex;align-items:center;gap:12px;text-decoration:none}.marca svg{display:block;fill:#fff;overflow:visible}.marca .rox{width:91px;height:36px;flex:none}.marca span{font:700 13px/1.2 var(--fonte);color:var(--verde);border-left:2px solid #57615a;padding:4px 0 4px 12px}.marca.gigante{display:grid;gap:18px;width:min(100%,300px)}.marca.gigante svg{width:100%;height:auto}.marca .sub{fill:var(--verde);font-family:var(--fonte)}
+main{display:grid;gap:22px;align-content:start;padding:20px 16px 40px;width:100%;max-width:640px;margin:auto}.entrada{padding-top:12vh;max-width:420px}
+section{display:grid;gap:12px}.suave{color:var(--suave);font-size:14px}.texto{white-space:pre-wrap;overflow-wrap:anywhere}.carregando{padding:64px 16px;text-align:center;color:var(--suave)}
+.cartao{background:var(--cartao);border-radius:16px;padding:18px;display:grid;gap:12px}
+button,.botao{font:600 16px/1.2 var(--fonte);min-height:46px;padding:11px 18px;border-radius:999px;border:1px solid var(--linha);background:var(--cartao2);color:var(--tinta);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;text-align:center}
+button.forte,.botao.forte,.cartao.forte button{background:var(--botao);border-color:var(--botao);color:#fff}button.grande{min-height:60px;font-size:18px;width:100%}
+button.leve{border:0;background:none;color:var(--verde);padding-inline:0;border-radius:6px}button.perigo{color:var(--perigo)}button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+label{display:grid;gap:5px;font-size:14px;font-weight:500}input,textarea,select{font:400 16px/1.4 var(--fonte);width:100%;min-height:46px;padding:10px 12px;border:1px solid #66715f;border-radius:12px;background:var(--fundo);color:var(--tinta)}textarea{min-height:90px;resize:vertical}form{display:grid;gap:14px}
+.linha{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.entre{justify-content:space-between}.entre>:first-child{flex:1}
+.lista{list-style:none;margin:0;padding:0;display:grid;gap:8px}.lista>li{background:var(--cartao);border-radius:12px;padding:12px 14px}.lista a.item{display:flex;justify-content:space-between;align-items:center;gap:12px;color:inherit;text-decoration:none;margin:-12px -14px;padding:14px}.lista .n{flex:none}
+.dia{display:flex;gap:12px;align-items:center}.dia i{flex:none;width:46px;height:46px;border-radius:8px;background:var(--cartao2);color:var(--verde);display:grid;place-items:center;font:600 15px var(--fonte)}.dia.hoje i{background:var(--verde);color:#101211}
+.tres{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.dois{display:grid;grid-template-columns:1fr 1fr;gap:12px}.num b{display:block;color:#fff;font:600 23px/1.3 var(--fonte);white-space:nowrap}.num span{font-size:13px;color:var(--suave);display:block;line-height:1.3}
+.medidor{height:8px;border-radius:8px;background:#3b423c;overflow:hidden}.medidor i{display:block;height:100%;background:var(--verde);border-radius:8px}
+.selo{display:inline-block;font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--cartao2);color:var(--tinta);white-space:nowrap}.selo.sobe{background:#04b84c26;color:#2bcf6c}.selo.olho{background:#d8a65726;color:var(--atencao)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th{font-size:13px;font-weight:500;color:var(--suave);text-align:left}th,td{padding:8px 0 8px 8px;border-bottom:1px solid var(--linha);vertical-align:top}th:first-child,td:first-child{padding-left:0}.n{text-align:right;white-space:nowrap}tr:last-child td{border:0}
+summary{cursor:pointer;min-height:44px;display:flex;justify-content:space-between;align-items:center;gap:12px;list-style:none}summary::-webkit-details-marker{display:none}summary::after{content:"";width:8px;height:8px;border:solid var(--verde);border-width:0 2px 2px 0;transform:rotate(45deg);flex:none;margin-right:6px}details[open]>summary::after{transform:rotate(225deg)}summary>:first-child{flex:1}
+.grafico svg{width:100%;height:auto;display:block;max-width:600px}.grafico text{font:500 12px var(--fonte);fill:var(--suave)}.grafico text.v{fill:var(--tinta);font-weight:700;font-size:13px}.grafico g:focus{outline:none}.grafico g:focus .p,.grafico g:hover .p{fill:#fff}.leitura{min-height:21px}
+.colunas{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;align-items:end;height:170px}.colunas div{display:grid;align-content:end;height:100%;text-align:center;font-size:13px;color:var(--suave)}.colunas b{color:var(--tinta);font-size:16px}.colunas i{display:block;background:var(--verde);border-radius:4px 4px 0 0;max-width:44px;width:100%;margin:4px auto 6px}
+.series{display:flex;gap:8px}.series button{flex:1;max-width:80px;min-height:52px;padding:0;border-radius:12px;font-size:18px}.series .feita{background:var(--verde);color:#101211;border-color:var(--verde)}.series .atual{outline:3px solid var(--tinta);outline-offset:-3px;opacity:1}
+.ajuste{display:grid;grid-template-columns:64px 1fr 64px;gap:8px;align-items:center;margin-top:5px}.ajuste button{min-height:64px;font-size:28px;padding:0;border-radius:16px}.ajuste input{height:64px;text-align:center;color:#fff;font:600 28px/1 var(--fonte);padding:0;border-radius:16px}
+.opcoes{display:flex;flex-wrap:wrap;gap:8px;border:0;padding:0;margin:0}.opcoes legend{font-size:14px;font-weight:500;margin-bottom:6px;padding:0}.opcoes label{position:relative;display:block;flex:1 1 auto}.opcoes input{position:absolute;opacity:0;inset:0;height:100%;cursor:pointer}.opcoes span{display:grid;place-items:center;min-height:46px;padding:0 12px;border:1px solid #66715f;border-radius:12px;font-size:15px;text-align:center}.opcoes input:checked+span{background:var(--verde);color:#101211;border-color:var(--verde);font-weight:600}.opcoes input:focus-visible+span{outline:3px solid #fff;outline-offset:2px}.opcoes.cartao{padding:18px}.rpe label{flex:1 0 40px}.rpe span{padding:0}
+.abas{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.abas a{flex:1 0 auto;text-align:center;padding:11px 12px;border-radius:99px;background:var(--cartao);color:var(--tinta);text-decoration:none;font-size:14px;font-weight:600}.abas a[aria-current]{background:var(--ativo);color:var(--verde)}
+.exercicio{border:1px solid var(--linha);border-radius:14px;padding:14px;display:grid;gap:10px}.fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}.fotos img,.arte{width:100%;display:block;border-radius:12px}.arte{max-width:260px;margin:auto}
+.frase{color:#fff;font:600 22px/1.35 var(--fonte);text-wrap:balance}.acesso dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:20px}.acesso dt{color:var(--suave)}.acesso dd{margin:0;font-weight:700;overflow-wrap:anywhere;user-select:all}
+.topo{width:100%;display:flex;justify-content:space-between;align-items:center;max-width:640px;margin:auto;padding:14px 16px 0}
+.rodape{position:sticky;bottom:0;background:var(--barra);border-top:1px solid var(--linha);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom)}.rodape a{display:grid;justify-items:center;gap:2px;padding:9px 0 8px;color:var(--suave);text-decoration:none;font-size:13px;font-weight:500}.rodape a[aria-current]{color:var(--verde)}.rodape svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#app{min-height:100vh;display:flex;flex-direction:column}#app>main{flex:1}
+.lateral{background:var(--barra);padding:14px 16px;border-bottom:1px solid var(--linha)}.lateral nav{display:grid;gap:2px;padding-top:10px}.lateral nav a,.lateral nav button{display:block;text-align:left;padding:12px 14px;border-radius:12px;color:var(--tinta);text-decoration:none;font-size:15px;font-weight:500;background:none;border:0}.lateral nav a[aria-current]{background:var(--ativo);color:var(--verde);font-weight:700}.painel>main{max-width:1080px}.grade{display:grid;gap:16px}.quatro{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(min-width:900px){.painel{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh;flex:1}.lateral{border:0;border-right:1px solid var(--linha);padding:26px 14px}.lateral summary::after{display:none}.lateral summary{pointer-events:none}.painel>main{padding:34px 36px 60px;margin:0 auto}.quatro{grid-template-columns:repeat(4,1fr)}.grade{grid-template-columns:1fr 1fr;align-items:start}}
+#aviso{position:fixed;left:16px;right:16px;top:16px;max-width:480px;margin:auto;background:var(--tinta);color:#101211;font-weight:500;padding:12px 16px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .15s;z-index:5}#aviso.ver{opacity:1}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>#demo{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 16px;background:#f4f7f2;color:#10140a;font-size:14px}#demo span{flex:1 1 200px}#demo button{background:#10140a;color:#fff;border:0;font-size:14px;min-height:44px}</style>
+<div id="demo"><span>Demonstração com dados fictícios. Nada fica salvo.</span><button data-login="personal">Ver como personal</button><button data-login="aluno">Ver como aluno</button></div>
+<div id="app"><p class="carregando">Carregando…</p></div>
+<div id="aviso" role="status" aria-live="polite"></div>
+<script>
+/**
+ * NÚCLEO: regras, permissões e relatório. Não conhece Planilhas nem Drive.
+ * Tudo que depende do Google chega pelo objeto `amb` (ver Google.gs). Por isso
+ * o mesmo arquivo roda no Apps Script, nos testes e na demonstração.
+ */
+const TABELAS = {
+  usuarios: ['id', 'papel', 'personal_id', 'nome', 'login', 'senha_hash', 'sal', 'senha_versao', 'criado_em'],
+  dias_treino: ['id', 'aluno_id', 'dia_semana', 'nome', 'atualizado_em'],
+  exercicios: ['id', 'dia_id', 'aluno_id', 'ordem', 'nome', 'series', 'reps', 'carga_kg'],
+  treinos: ['id', 'aluno_id', 'data', 'nome', 'iniciado_em', 'concluido_em', 'plano_json'],
+  series: ['id', 'treino_id', 'aluno_id', 'ordem_exercicio', 'exercicio', 'numero', 'reps', 'carga_kg', 'rpe', 'registrado_em'],
+  cardio: ['id', 'treino_id', 'aluno_id', 'tipo', 'minutos', 'intensidade', 'registrado_em'],
+  comentarios: ['id', 'aluno_id', 'treino_id', 'texto', 'criado_em'],
+  pesos: ['id', 'aluno_id', 'peso_kg', 'registrado_em', 'corrigido_por'],
+  perfis: ['id', 'aluno_id', 'objetivo', 'altura_cm', 'nascimento', 'sexo', 'atividade', 'proteina_gkg', 'carbo_gkg', 'ajustado_por', 'atualizado_em'],
+  preferencias_dieta: ['id', 'aluno_id', 'alimentos_json', 'restricoes_json'],
+  receitas: ['id', 'aluno_id', 'nome', 'receita_json', 'criado_em'],
+  frases: ['id', 'personal_id', 'frase', 'autor', 'ativa'],
+  relatorios_semanais: ['id', 'aluno_id', 'segunda', 'comparar', 'status', 'retrato_json', 'mensagem', 'proxima', 'notas_json', 'atualizado_em', 'publicado_em', 'visualizado_em'],
+  avaliacoes: ['id', 'aluno_id', 'data', 'texto', 'peso_kg', 'gordura_pct', 'musculo_kg', 'agua_pct',
+    'gordura_visceral', 'metabolismo_kcal', 'fotos_json', 'criado_em'],
+};
+const NUMERICAS = ['senha_versao', 'dia_semana', 'ordem', 'series', 'reps', 'carga_kg', 'ordem_exercicio', 'numero',
+  'minutos', 'rpe', 'altura_cm', 'proteina_gkg', 'carbo_gkg', 'peso_kg', 'gordura_pct', 'musculo_kg', 'agua_pct', 'gordura_visceral', 'metabolismo_kcal'];
+
+// [campo, nome, mínimo, máximo]
+const BIOIMPEDANCIA = [
+  ['peso_kg', 'Peso', 20, 400], ['gordura_pct', 'Gordura corporal', 1, 80], ['musculo_kg', 'Massa muscular', 5, 200],
+  ['agua_pct', 'Água corporal', 10, 90], ['gordura_visceral', 'Gordura visceral', 0, 60], ['metabolismo_kcal', 'Metabolismo basal', 300, 6000],
+];
+const INTENSIDADES = ['moderada', 'media', 'dificil'];
+const SESSAO_DIAS = 30;
+const HORAS_TREINO_ABERTO = 48; // depois disso um treino não concluído não recebe mais séries
+const CAUDA = 5000;             // treino aberto é recente: basta ler o fim da aba de séries
+const SEMANAS_RELATORIO = 12;
+const DIAS_AVALIACAO = 60;      // sem avaliação há mais tempo que isso: pendente no painel
+const OBJETIVOS = ['emagrecimento', 'hipertrofia', 'manutencao'];
+const ATIVIDADES = ['leve', 'moderada', 'alta'];
+const FRASES_INICIAIS = ['A evolução mora na série que ninguém viu.', 'Hoje é só mais um treino. E é assim que se chega longe.', 'Carga se conquista. Técnica se respeita.',
+  'Constância pesa mais do que pressa.', 'Faça o básico bem feito, de novo.', 'Descansar também é treinar.', 'Registre hoje. Compare amanhã. Evolua sempre.'];
+
+// ---------- erros e validação ----------
+function falha(codigo, mensagem) { const e = new Error(mensagem); e.codigo = codigo; return e; }
+function texto(v, nome, max, opcional) {
+  const t = typeof v === 'string' ? v.trim() : '';
+  if (!t && !opcional) throw falha('invalido', 'Preencha: ' + nome + '.');
+  if (t.length > max) throw falha('invalido', nome + ': use até ' + max + ' caracteres.');
+  return t;
+}
+function numero(v, nome, min, max, inteiro) {
+  const ok = typeof v === 'number' && isFinite(v) && v >= min && v <= max && (!inteiro || Math.floor(v) === v);
+  if (!ok) throw falha('invalido', nome + ': informe um número' + (inteiro ? ' inteiro' : '') + ' de ' + min + ' a ' + max + '.');
+  return Math.round(v * 100) / 100;
+}
+function lista(v, nome, max) {
+  if (!Array.isArray(v)) throw falha('invalido', nome + ': lista inválida.');
+  if (v.length > max) throw falha('invalido', nome + ': no máximo ' + max + '.');
+  return v;
+}
+
+// ---------- datas (texto AAAA-MM-DD; semana começa na segunda = 1) ----------
+function somaDias(iso, n) { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+function diaDaSemana(iso) { return new Date(iso + 'T12:00:00Z').getUTCDay() || 7; }
+
+// ---------- senha e sessão ----------
+function gerarSenha(amb) { // 8 de 31 símbolos, sem caracteres parecidos: cerca de 40 bits
+  return amb.bytes(8).map(function (b) { return 'abcdefghjkmnpqrstuvwxyz23456789'[b % 31]; }).join('');
+}
+function hashSenha(amb, senha, sal) { // o segredo fica fora da planilha: vazar a planilha não permite testar senhas
+  let h = sal + ':' + senha;
+  for (let i = 0; i < 100; i++) h = amb.hmac(h);
+  return h;
+}
+function novaSenha(amb) {
+  const senha = gerarSenha(amb), sal = amb.id();
+  return { senha: senha, sal: sal, senha_hash: hashSenha(amb, senha, sal) };
+}
+function igual(a, b) { let d = a.length ^ b.length; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i % (b.length || 1)); return d === 0; }
+function criarToken(amb, u) {
+  const corpo = [u.id, u.senha_versao, amb.agora().getTime() + SESSAO_DIAS * 864e5].join('.');
+  return corpo + '.' + amb.hmac('sessao:' + corpo);
+}
+function usuarioDoToken(amb, token) {
+  const p = String(token || '').split('.');
+  const corpo = p.slice(0, 3).join('.');
+  const u = p.length === 4 && igual(p[3], amb.hmac('sessao:' + corpo)) && Number(p[2]) > amb.agora().getTime()
+    ? amb.ler('usuarios').find(function (x) { return x.id === p[0] && String(x.senha_versao) === p[1]; }) : null;
+  if (!u) throw falha('sessao', 'Sua sessão terminou. Entre novamente.');
+  return u;
+}
+function criarUsuario(amb, papel, nome, personalId) {
+  nome = texto(nome, 'nome', 80);
+  const partes = nome.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9 ]/g, '').split(/\s+/).filter(Boolean);
+  const base = (partes.length > 1 ? partes[0] + '.' + partes[partes.length - 1] : partes[0]) || 'usuario';
+  const usados = amb.ler('usuarios').map(function (u) { return u.login; });
+  let login = base, n = 2;
+  while (usados.indexOf(login) >= 0) login = base + n++;
+  const s = novaSenha(amb);
+  const u = { id: amb.id(), papel: papel, personal_id: personalId || '', nome: nome, login: login,
+    senha_hash: s.senha_hash, sal: s.sal, senha_versao: 1, criado_em: amb.agora().toISOString() };
+  amb.inserir('usuarios', [u]);
+  return { id: u.id, nome: nome, login: login, senha: s.senha };
+}
+function trocarSenha(amb, u) { // mudar a versão encerra as sessões abertas
+  const s = novaSenha(amb);
+  amb.atualizar('usuarios', u.id, { senha_hash: s.senha_hash, sal: s.sal, senha_versao: Number(u.senha_versao) + 1 });
+  return { id: u.id, nome: u.nome, login: u.login, senha: s.senha };
+}
+
+// ---------- leituras montadas ----------
+function doAluno(linhas, alunoId) { return linhas.filter(function (l) { return l.aluno_id === alunoId; }); }
+function programacaoDe(amb, alunoId) {
+  const exercicios = doAluno(amb.ler('exercicios'), alunoId), porDia = {};
+  doAluno(amb.ler('dias_treino'), alunoId).forEach(function (d) { porDia[d.dia_semana] = d; }); // a linha mais recente vence
+  return [1, 2, 3, 4, 5, 6, 7].map(function (n) {
+    const d = porDia[n];
+    const ex = d ? exercicios.filter(function (e) { return e.dia_id === d.id; }).sort(function (a, b) { return a.ordem - b.ordem; }) : [];
+    return { dia: n, nome: ex.length ? d.nome : '', exercicios: ex.map(function (e) { return { nome: e.nome, series: e.series, reps: e.reps, carga: e.carga_kg }; }) };
+  });
+}
+function duracao(t) { // treino esquecido aberto não conta como treino de 8 horas
+  const m = t.concluido_em ? Math.round((new Date(t.concluido_em) - new Date(t.iniciado_em)) / 6e4) : 0;
+  return m > 0 && m <= 240 ? m : null;
+}
+function treinosDe(amb, alunoId) {
+  const series = doAluno(amb.ler('series'), alunoId), cardios = doAluno(amb.ler('cardio'), alunoId);
+  return doAluno(amb.ler('treinos'), alunoId).map(function (t) { return montarTreino(t, series, cardios); });
+}
+function montarTreino(t, series, cardios) {
+  const feitas = series.filter(function (s) { return s.treino_id === t.id; });
+  return {
+    id: t.id, data: t.data, nome: t.nome, concluido: !!t.concluido_em, minutos: duracao(t),
+    exercicios: JSON.parse(t.plano_json).map(function (e, i) {
+      return Object.assign({}, e, { feitas: feitas.filter(function (s) { return s.ordem_exercicio === i; })
+        .sort(function (a, b) { return a.numero - b.numero; })
+        .map(function (s) { return { numero: s.numero, reps: s.reps, carga: s.carga_kg, rpe: s.rpe || null }; }) });
+    }),
+    cardio: cardios.filter(function (c) { return c.treino_id === t.id; })
+      .map(function (c) { return { tipo: c.tipo, minutos: c.minutos, intensidade: c.intensidade }; }),
+  };
+}
+/** Nenhum total de treino é gravado: tudo sai das linhas da aba `series`. */
+function listaDeTreinos(treinos) {
+  return treinos.slice().sort(porData).reverse().map(function (t) {
+    return Object.assign({}, t, { seriesPrevistas: soma(t.exercicios, function (e) { return e.series; }), seriesFeitas: soma(t.exercicios, function (e) { return e.feitas.length; }),
+      volume: Math.round(soma(t.exercicios, function (e) { return volumeDe(e.feitas); })) });
+  });
+}
+function segundaDe(iso) { return somaDias(iso, 1 - diaDaSemana(iso)); }
+function comentariosDe(amb, id) { return doAluno(amb.ler('comentarios'), id).reverse().map(function (c) { return { id: c.id, treinoId: c.treino_id, texto: c.texto, em: c.criado_em }; }); }
+function avaliacoesDe(amb, id) {
+  return doAluno(amb.ler('avaliacoes'), id).map(function (r) {
+    const bio = {};
+    BIOIMPEDANCIA.forEach(function (b) { if (r[b[0]] !== '') bio[b[0]] = r[b[0]]; });
+    return { id: r.id, data: r.data, texto: r.texto, bio: bio, fotos: JSON.parse(r.fotos_json || '[]') };
+  }).sort(porData).reverse();
+}
+function pesosDe(amb, id) { // registro corrigido continua na planilha, mas sai das contas
+  return doAluno(amb.ler('pesos'), id).filter(function (p) { return !p.corrigido_por; }).map(function (p) { return { id: p.id, peso: p.peso_kg, em: p.registrado_em }; })
+    .sort(function (a, b) { return a.em < b.em ? -1 : 1; });
+}
+function perfilDe(amb, id) {
+  const p = doAluno(amb.ler('perfis'), id)[0];
+  return p ? { objetivo: p.objetivo, altura: p.altura_cm, nascimento: p.nascimento, sexo: p.sexo, atividade: p.atividade, proteina: p.proteina_gkg || null, carbo: p.carbo_gkg || null } : null;
+}
+function semanaisDe(amb, id, soPublicados) {
+  return doAluno(amb.ler('relatorios_semanais'), id).filter(function (r) { return !soPublicados || r.status !== 'rascunho'; }).map(function (r) {
+    return { id: r.id, segunda: r.segunda, comparar: r.comparar, status: r.status, retrato: JSON.parse(r.retrato_json), mensagem: r.mensagem, proxima: r.proxima, notas: JSON.parse(r.notas_json || '{}') };
+  }).sort(function (a, b) { return a.segunda < b.segunda ? 1 : -1; });
+}
+function fichaDoAluno(amb, aluno) {
+  const hoje = amb.hoje(), inicio = somaDias(hoje, -7 * SEMANAS_RELATORIO), treinos = treinosDe(amb, aluno.id);
+  return {
+    id: aluno.id, nome: aluno.nome, login: aluno.login, hoje: hoje, segunda: segundaDe(hoje),
+    programacao: programacaoDe(amb, aluno.id), treinos: listaDeTreinos(treinos.filter(function (t) { return t.data >= inicio; })),
+    progressao: progressaoDe(treinos), comentarios: comentariosDe(amb, aluno.id), avaliacoes: avaliacoesDe(amb, aluno.id),
+    pesos: pesosDe(amb, aluno.id), perfil: perfilDe(amb, aluno.id), semanais: semanaisDe(amb, aluno.id),
+  };
+}
+function frasesDe(amb, personalId) {
+  return amb.ler('frases').filter(function (f) { return f.personal_id === personalId; }).map(function (f) { return { id: f.id, frase: f.frase, autor: f.autor, ativa: f.ativa === 'sim' }; });
+}
+/** Escolhida pela data: todos os alunos do personal veem a mesma frase no dia. */
+function fraseDoDia(amb, personalId) {
+  const ativas = frasesDe(amb, personalId).filter(function (f) { return f.ativa; });
+  const l = ativas.length ? ativas : FRASES_INICIAIS.map(function (f) { return { frase: f, autor: 'ROX TRAINING' }; });
+  const f = l[Math.round(Date.parse(amb.hoje() + 'T12:00:00Z') / 864e5) % l.length];
+  return { frase: f.frase, autor: f.autor };
+}
+/** Cada exercício do treino aberto leva o que o aluno fez na última vez. */
+function comAnterior(treino, treinos) {
+  const mapa = sessoesPorExercicio(treinos.filter(function (t) { return t.id !== treino.id; }));
+  treino.exercicios.forEach(function (e) {
+    const h = mapa[chaveExercicio(e.nome)];
+    e.anterior = h ? h.sessoes[h.sessoes.length - 1].series.map(function (s) { return { reps: s.reps, carga: s.carga }; }) : [];
+    e.recorde = h ? Math.max.apply(null, h.sessoes.map(function (s) { return maiorCarga(s.series); })) : null;
+  });
+  return treino;
+}
+function validaSegunda(amb, v, nome) {
+  if (typeof v !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(v) || isNaN(Date.parse(v)) || diaDaSemana(v) !== 1 || v > amb.hoje()) throw falha('invalido', nome + ': escolha uma semana válida.');
+  return v;
+}
+function analisar(amb, aluno, d) {
+  const segunda = validaSegunda(amb, d.segunda, 'Semana'), comparar = validaSegunda(amb, d.comparar, 'Comparação');
+  if (comparar >= segunda) throw falha('invalido', 'Compare com uma semana anterior.');
+  return compararSemanas(treinosDe(amb, aluno.id), segunda, comparar, programacaoDe(amb, aluno.id));
+}
+function horasDesde(amb, iso) { return (amb.agora().getTime() - new Date(iso).getTime()) / 36e5; }
+function treinoDoAluno(amb, u, id) {
+  const t = amb.ler('treinos').find(function (x) { return x.id === id && x.aluno_id === u.id; });
+  if (!t) throw falha('nao_encontrado', 'Treino não encontrado.');
+  return t;
+}
+function exigirAberto(amb, t) {
+  if (t.concluido_em) throw falha('fechado', 'Este treino já foi concluído.');
+  if (horasDesde(amb, t.iniciado_em) > HORAS_TREINO_ABERTO) throw falha('fechado', 'Este treino ficou aberto tempo demais e não aceita mais registros.');
+}
+
+// ---------- rotas ----------
+// personal.* só roda para personal; aluno.* só roda para aluno.
+// Em personal.*, quando vem alunoId, o vínculo é conferido ANTES da rota (ver atender).
+// Em aluno.*, o aluno vem sempre da sessão, nunca dos dados enviados.
+const LEITURAS = ['entrar', 'personal.painel', 'personal.ficha', 'personal.foto', 'personal.analisarSemana', 'personal.frases', 'aluno.tudo', 'aluno.foto'];
+const SEM_ALUNO = ['personal.painel', 'personal.criarAluno', 'personal.frases', 'personal.salvarFrase', 'personal.apagarFrase'];
+
+const ROTAS = {
+  'entrar': function (amb, u, d) {
+    const login = texto(d.login, 'login', 80).toLowerCase(), senha = texto(d.senha, 'senha', 80);
+    if (amb.tentativas(login) >= 8) throw falha('bloqueado', 'Muitas tentativas. Aguarde 15 minutos e tente de novo.');
+    const x = amb.ler('usuarios').find(function (y) { return y.login === login; });
+    const h = hashSenha(amb, senha, x ? x.sal : 'nenhum');
+    if (!x || !igual(h, x.senha_hash)) { amb.errouSenha(login); throw falha('invalido', 'Login ou senha incorretos.'); }
+    return { token: criarToken(amb, x), id: x.id, login: x.login, nome: x.nome, papel: x.papel };
+  },
+
+  'conta.trocarSenha': function (amb, u, d) {
+    const nova = texto(d.nova, 'nova senha', 80);
+    if (nova.length < 8) throw falha('invalido', 'A nova senha precisa ter ao menos 8 caracteres.');
+    if (amb.tentativas(u.login) >= 8) throw falha('bloqueado', 'Muitas tentativas. Aguarde 15 minutos e tente de novo.');
+    if (!igual(hashSenha(amb, String(d.atual || '').trim(), u.sal), u.senha_hash)) { amb.errouSenha(u.login); throw falha('invalido', 'A senha atual está incorreta.'); }
+    const sal = amb.id(), versao = Number(u.senha_versao) + 1;
+    amb.atualizar('usuarios', u.id, { sal: sal, senha_hash: hashSenha(amb, nova, sal), senha_versao: versao });
+    return { token: criarToken(amb, { id: u.id, senha_versao: versao }) };
+  },
+
+  // ----- personal -----
+  'personal.painel': function (amb, u) {
+    const hoje = amb.hoje(), segunda = segundaDe(hoje), mes = somaDias(hoje, -29), todos = amb.ler('treinos'), series = amb.ler('series'), avals = amb.ler('avaliacoes'), dias = amb.ler('dias_treino'), pesos = amb.ler('pesos');
+    const semanas = [3, 2, 1, 0].map(function (n) { return { segunda: somaDias(segunda, -7 * n), treinos: 0 }; }), atividades = [];
+    let treinos30 = 0;
+    const alunos = amb.ler('usuarios').filter(function (a) { return a.personal_id === u.id; }).map(function (a) {
+      const minhas = doAluno(series, a.id), ts = doAluno(todos, a.id).map(function (t) { return Object.assign(montarTreino(t, minhas, []), { fim: t.concluido_em }); }), feitos = ts.filter(function (t) { return t.concluido; });
+      feitos.forEach(function (t) {
+        if (t.data >= mes) treinos30++;
+        const s = semanas.find(function (x) { return t.data >= x.segunda && t.data <= somaDias(x.segunda, 6); });
+        if (s) s.treinos++;
+        atividades.push({ em: t.fim, alunoId: a.id, nome: a.nome, texto: 'Concluiu ' + t.nome });
+      });
+      doAluno(pesos, a.id).forEach(function (p) { if (!p.corrigido_por) atividades.push({ em: p.registrado_em, alunoId: a.id, nome: a.nome, texto: 'Registrou o peso' }); });
+      const mapa = sessoesPorExercicio(ts), datas = feitos.map(function (t) { return t.data; }).sort(), av = doAluno(avals, a.id).map(function (x) { return x.data; }).sort().pop();
+      return { id: a.id, nome: a.nome, ultimo: datas[datas.length - 1] || null, naSemana: datas.filter(function (x) { return x >= segunda; }).length,
+        previstos: doAluno(dias, a.id).filter(function (x) { return x.nome !== 'Descanso'; }).length, ativo: datas.some(function (x) { return x >= mes; }),
+        evoluindo: Object.keys(mapa).some(function (k) { const s = mapa[k].sessoes; return bateuRecorde(s.filter(function (x) { return x.data >= mes; }), s.filter(function (x) { return x.data < mes; })) ||
+          s.some(function (x, i) { return i > 0 && x.data >= mes && ['mais_carga', 'mais_reps'].indexOf(compararSessoes(x.series, s[i - 1].series)) >= 0; }); }),
+        avaliacaoPendente: !av || av < somaDias(hoje, -DIAS_AVALIACAO) };
+    }).sort(function (a, b) { return a.nome.localeCompare(b.nome); });
+    return { hoje: hoje, alunos: alunos, semanas: semanas, treinos30: treinos30, atividades: atividades.sort(function (a, b) { return a.em < b.em ? 1 : -1; }).slice(0, 8) };
+  },
+  'personal.frases': function (amb, u) { return { frases: frasesDe(amb, u.id), hoje: fraseDoDia(amb, u.id) }; },
+  'personal.salvarFrase': function (amb, u, d) {
+    const campos = { frase: texto(d.frase, 'frase', 220), autor: texto(d.autor, 'autor', 60), ativa: d.ativa === false ? 'nao' : 'sim' };
+    if (d.id) {
+      if (!frasesDe(amb, u.id).some(function (f) { return f.id === d.id; })) throw falha('nao_encontrado', 'Frase não encontrada.');
+      amb.atualizar('frases', d.id, campos);
+    } else amb.inserir('frases', [Object.assign({ id: amb.id(), personal_id: u.id }, campos)]);
+    return ROTAS['personal.frases'](amb, u);
+  },
+  'personal.apagarFrase': function (amb, u, d) { amb.apagar('frases', function (f) { return f.id === d.id && f.personal_id === u.id; }); return ROTAS['personal.frases'](amb, u); },
+  'personal.analisarSemana': function (amb, u, d, aluno) { return analisar(amb, aluno, d); },
+  'personal.salvarSemanal': function (amb, u, d, aluno) {
+    const retrato = analisar(amb, aluno, d), antigo = doAluno(amb.ler('relatorios_semanais'), aluno.id).find(function (r) { return r.segunda === retrato.segunda; });
+    if (antigo && antigo.status !== 'rascunho') throw falha('fechado', 'O relatório desta semana já foi publicado e não muda mais.');
+    const notas = {};
+    retrato.exercicios.forEach(function (e) { const n = texto((d.notas || {})[e.chave], 'comentário de ' + e.nome, 500, true); if (n) notas[e.chave] = n; });
+    const mensagem = texto(d.mensagem, 'mensagem para o aluno', 2000, !d.publicar), agora = amb.agora().toISOString();
+    if (d.publicar && !retrato.exercicios.some(function (e) { return e.atual; })) throw falha('invalido', 'Não há séries registradas nesta semana para publicar.');
+    const linha = { comparar: retrato.comparar, status: d.publicar ? 'publicado' : 'rascunho', retrato_json: JSON.stringify(retrato), mensagem: mensagem, proxima: texto(d.proxima, 'próxima semana', 1000, true),
+      notas_json: JSON.stringify(notas), atualizado_em: agora, publicado_em: d.publicar ? agora : '' };
+    if (antigo) amb.atualizar('relatorios_semanais', antigo.id, linha);
+    else amb.inserir('relatorios_semanais', [Object.assign({ id: amb.id(), aluno_id: aluno.id, segunda: retrato.segunda, visualizado_em: '' }, linha)]);
+    return fichaDoAluno(amb, aluno);
+  },
+  'personal.salvarMetas': function (amb, u, d, aluno) {
+    if (!perfilDe(amb, aluno.id)) throw falha('invalido', 'O aluno ainda não preencheu o perfil na aba Dieta.');
+    const auto = d.proteina === null;
+    amb.atualizar('perfis', aluno.id, { proteina_gkg: auto ? '' : numero(d.proteina, 'Proteína (g/kg)', 1.2, 2.5), carbo_gkg: auto ? '' : numero(d.carbo, 'Carboidrato (g/kg)', 2, 7),
+      ajustado_por: auto ? '' : u.id, atualizado_em: amb.agora().toISOString() });
+    return fichaDoAluno(amb, aluno);
+  },
+  'personal.criarAluno': function (amb, u, d) { return criarUsuario(amb, 'aluno', d.nome, u.id); },
+  'personal.novaSenha': function (amb, u, d, aluno) { return trocarSenha(amb, aluno); },
+  'personal.ficha': function (amb, u, d, aluno) { return fichaDoAluno(amb, aluno); },
+  'personal.salvarDia': function (amb, u, d, aluno) {
+    const dia = numero(d.dia, 'Dia', 1, 7, true);
+    const ex = lista(d.exercicios, 'Exercícios', 30).map(function (e, i) {
+      const rot = 'Exercício ' + (i + 1);
+      return { nome: texto(e.nome, 'nome do exercício ' + (i + 1), 80), series: numero(e.series, rot + ', séries', 1, 20, true),
+        reps: numero(e.reps, rot + ', repetições', 1, 200, true), carga: numero(e.carga, rot + ', carga', 0, 1000) };
+    });
+    const nome = texto(d.nome, 'nome do treino', 60, !ex.length), novoId = amb.id();
+    // Planilha não tem transação: grava o novo por inteiro e só então apaga o antigo.
+    const antigos = doAluno(amb.ler('dias_treino'), aluno.id).filter(function (x) { return x.dia_semana === dia; }).map(function (x) { return x.id; });
+    if (ex.length) amb.inserir('exercicios', ex.map(function (e, i) {
+      return { id: amb.id(), dia_id: novoId, aluno_id: aluno.id, ordem: i + 1, nome: e.nome, series: e.series, reps: e.reps, carga_kg: e.carga };
+    }));
+    amb.inserir('dias_treino', [{ id: novoId, aluno_id: aluno.id, dia_semana: dia, nome: nome || 'Descanso', atualizado_em: amb.agora().toISOString() }]);
+    amb.apagar('dias_treino', function (x) { return antigos.indexOf(x.id) >= 0; });
+    amb.apagar('exercicios', function (x) { return antigos.indexOf(x.dia_id) >= 0; });
+    return fichaDoAluno(amb, aluno);
+  },
+  'personal.comentar': function (amb, u, d, aluno) {
+    const t = texto(d.texto, 'comentário', 2000);
+    if (d.treinoId && !doAluno(amb.ler('treinos'), aluno.id).some(function (x) { return x.id === d.treinoId; })) throw falha('nao_encontrado', 'Treino não encontrado.');
+    amb.inserir('comentarios', [{ id: amb.id(), aluno_id: aluno.id, treino_id: d.treinoId || '', texto: t, criado_em: amb.agora().toISOString() }]);
+    return fichaDoAluno(amb, aluno);
+  },
+  'personal.apagarComentario': function (amb, u, d, aluno) {
+    amb.apagar('comentarios', function (c) { return c.id === d.id && c.aluno_id === aluno.id; });
+    return fichaDoAluno(amb, aluno);
+  },
+  'personal.lancarAvaliacao': function (amb, u, d, aluno) {
+    const r = { id: amb.id(), aluno_id: aluno.id, data: String(d.data || ''), texto: texto(d.texto, 'observações', 5000, true), criado_em: amb.agora().toISOString() };
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(r.data) || isNaN(new Date(r.data + 'T12:00:00Z').getTime()) || r.data > amb.hoje()) throw falha('invalido', 'Informe uma data válida, até hoje.');
+    let medidas = 0;
+    BIOIMPEDANCIA.forEach(function (b) {
+      const v = (d.bio || {})[b[0]];
+      if (v === undefined || v === null) { r[b[0]] = ''; return; }
+      r[b[0]] = numero(v, b[1], b[2], b[3]); medidas++;
+    });
+    const fotos = lista(d.fotos || [], 'Fotos', 6).map(function (f) {
+      if (typeof f !== 'string' || f.length > 3e6 || !/^\/9j\/[A-Za-z0-9+\/]+=*$/.test(f)) throw falha('invalido', 'Uma das fotos não é um JPEG válido.');
+      return f;
+    });
+    if (!r.texto && !medidas && !fotos.length) throw falha('invalido', 'Preencha ao menos uma medida, uma observação ou uma foto.');
+    r.fotos_json = JSON.stringify(fotos.map(function (f, i) { return amb.salvarFoto(f, aluno.login + '_' + r.data + '_' + (i + 1) + '.jpg'); }));
+    amb.inserir('avaliacoes', [r]);
+    return fichaDoAluno(amb, aluno);
+  },
+  'personal.apagarAvaliacao': function (amb, u, d, aluno) {
+    const r = doAluno(amb.ler('avaliacoes'), aluno.id).find(function (x) { return x.id === d.id; });
+    if (r) {
+      JSON.parse(r.fotos_json || '[]').forEach(function (f) { amb.apagarFoto(f); });
+      amb.apagar('avaliacoes', function (x) { return x.id === r.id; });
+    }
+    return fichaDoAluno(amb, aluno);
+  },
+  'personal.foto': function (amb, u, d, aluno) {
+    const dono = doAluno(amb.ler('avaliacoes'), aluno.id).some(function (r) { return JSON.parse(r.fotos_json || '[]').indexOf(d.fotoId) >= 0; });
+    if (!dono) throw falha('nao_encontrado', 'Foto não encontrada.');
+    return { jpeg: amb.lerFoto(d.fotoId) };
+  },
+
+  // ----- aluno -----
+  'aluno.tudo': function (amb, u) {
+    const hoje = amb.hoje(), segunda = segundaDe(hoje), treinos = treinosDe(amb, u.id), dieta = doAluno(amb.ler('preferencias_dieta'), u.id)[0];
+    // O de hoje; ou um aberto há menos de 4 h, para quem treina passando da meia-noite.
+    const linha = doAluno(amb.ler('treinos'), u.id), l = linha.find(function (t) { return t.data === hoje; }) || linha.find(function (t) { return !t.concluido_em && horasDesde(amb, t.iniciado_em) < 4; });
+    const atual = l ? treinos.find(function (t) { return t.id === l.id; }) : null, progressao = progressaoDe(treinos);
+    return {
+      hoje: hoje, diaSemana: diaDaSemana(hoje), dias: programacaoDe(amb, u.id), treino: atual ? comAnterior(atual, treinos) : null,
+      concluidos: treinos.filter(function (t) { return t.concluido && t.data >= segunda; }).length,
+      ultimo: listaDeTreinos(treinos).filter(function (t) { return t.concluido; }).map(function (t) { return { nome: t.nome, data: t.data, volume: t.volume, minutos: t.minutos }; })[0] || null,
+      progressao: progressao, comentarios: comentariosDe(amb, u.id).slice(0, 5), avaliacoes: avaliacoesDe(amb, u.id), pesos: pesosDe(amb, u.id), perfil: perfilDe(amb, u.id),
+      semanais: semanaisDe(amb, u.id, true), frase: fraseDoDia(amb, u.personal_id),
+      alimentos: dieta ? JSON.parse(dieta.alimentos_json) : {}, restricoes: dieta ? JSON.parse(dieta.restricoes_json) : [],
+      receitas: doAluno(amb.ler('receitas'), u.id).reverse().map(function (r) { return Object.assign(JSON.parse(r.receita_json), { id: r.id }); }),
+    };
+  },
+  'aluno.foto': function (amb, u, d) { return ROTAS['personal.foto'](amb, null, d, u); },
+  'aluno.verSemanal': function (amb, u, d) {
+    const r = doAluno(amb.ler('relatorios_semanais'), u.id).find(function (x) { return x.id === d.id; });
+    if (r && r.status === 'publicado') amb.atualizar('relatorios_semanais', r.id, { status: 'visualizado', visualizado_em: amb.agora().toISOString() });
+    return {};
+  },
+  'aluno.registrarPeso': function (amb, u, d) {
+    const id = amb.id(), peso = numero(d.peso, 'Peso', 20, 400);
+    if (d.corrige && !pesosDe(amb, u.id).some(function (p) { return p.id === d.corrige; })) throw falha('nao_encontrado', 'Registro não encontrado.');
+    const antigo = d.corrige ? amb.ler('pesos').find(function (p) { return p.id === d.corrige; }) : null;
+    amb.inserir('pesos', [{ id: id, aluno_id: u.id, peso_kg: peso, registrado_em: antigo ? antigo.registrado_em : amb.agora().toISOString(), corrigido_por: '' }]);
+    if (antigo) amb.atualizar('pesos', antigo.id, { corrigido_por: id });
+    return { pesos: pesosDe(amb, u.id) };
+  },
+  'aluno.salvarPerfil': function (amb, u, d) {
+    if (OBJETIVOS.indexOf(d.objetivo) < 0 || ATIVIDADES.indexOf(d.atividade) < 0 || ['f', 'm'].indexOf(d.sexo) < 0) throw falha('invalido', 'Preencha todas as opções.');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(d.nascimento)) || d.nascimento < '1920-01-01' || d.nascimento > amb.hoje()) throw falha('invalido', 'Informe uma data de nascimento válida.');
+    const antes = perfilDe(amb, u.id), p = { objetivo: d.objetivo, altura_cm: numero(d.altura, 'Altura (cm)', 100, 230), nascimento: d.nascimento, sexo: d.sexo, atividade: d.atividade, atualizado_em: amb.agora().toISOString() };
+    if (!antes || antes.objetivo !== d.objetivo) Object.assign(p, { proteina_gkg: '', carbo_gkg: '', ajustado_por: '' }); // ajuste do personal valia para o objetivo antigo
+    if (antes) amb.atualizar('perfis', u.id, p); else amb.inserir('perfis', [Object.assign({ id: u.id, aluno_id: u.id }, p)]);
+    return { perfil: perfilDe(amb, u.id) };
+  },
+  'aluno.salvarDieta': function (amb, u, d) {
+    const alimentos = {}, restricoes = lista(d.restricoes, 'Restrições', 20).map(function (r) { return texto(r, 'restrição', 30); });
+    Object.keys(d.alimentos || {}).slice(0, 200).forEach(function (k) { if (/^[a-z_]{2,30}$/.test(k) && ['gosto', 'casa', 'nao'].indexOf(d.alimentos[k]) >= 0) alimentos[k] = d.alimentos[k]; });
+    const l = { alimentos_json: JSON.stringify(alimentos), restricoes_json: JSON.stringify(restricoes) };
+    if (doAluno(amb.ler('preferencias_dieta'), u.id).length) amb.atualizar('preferencias_dieta', u.id, l); else amb.inserir('preferencias_dieta', [Object.assign({ id: u.id, aluno_id: u.id }, l)]);
+    return {};
+  },
+  'aluno.salvarReceita': function (amb, u, d) {
+    const json = JSON.stringify(d.receita || {});
+    if (json.length > 8000) throw falha('invalido', 'Receita grande demais.');
+    if (doAluno(amb.ler('receitas'), u.id).length >= 100) throw falha('invalido', 'Você já tem 100 receitas salvas. Exclua alguma para salvar outra.');
+    const id = amb.id();
+    amb.inserir('receitas', [{ id: id, aluno_id: u.id, nome: texto(d.receita && d.receita.nome, 'nome da receita', 160), receita_json: json, criado_em: amb.agora().toISOString() }]);
+    return { id: id };
+  },
+  'aluno.apagarReceita': function (amb, u, d) { amb.apagar('receitas', function (r) { return r.id === d.id && r.aluno_id === u.id; }); return {}; },
+  'aluno.iniciar': function (amb, u) {
+    const hoje = amb.hoje();
+    let t = doAluno(amb.ler('treinos'), u.id).find(function (x) { return x.data === hoje; });
+    if (t && t.concluido_em) throw falha('fechado', 'O treino de hoje já foi concluído.');
+    if (!t) {
+      const dia = programacaoDe(amb, u.id)[diaDaSemana(hoje) - 1];
+      if (!dia.exercicios.length) throw falha('invalido', 'Não há treino programado para hoje.');
+      // Cópia do previsto: se o personal mudar a programação, este treino não muda.
+      t = { id: amb.id(), aluno_id: u.id, data: hoje, nome: dia.nome, iniciado_em: amb.agora().toISOString(), concluido_em: '', plano_json: JSON.stringify(dia.exercicios) };
+      amb.inserir('treinos', [t]);
+    }
+    const todos = treinosDe(amb, u.id);
+    return comAnterior(todos.find(function (x) { return x.id === t.id; }), todos);
+  },
+  'aluno.registrarSerie': function (amb, u, d) {
+    const t = treinoDoAluno(amb, u, d.treinoId), plano = JSON.parse(t.plano_json);
+    exigirAberto(amb, t);
+    const i = numero(d.exercicio, 'Exercício', 0, plano.length - 1, true), n = numero(d.numero, 'Série', 1, plano[i].series, true);
+    const reps = numero(d.reps, 'Repetições', 0, 500, true), carga = numero(d.carga, 'Carga', 0, 1000), rpe = d.rpe ? numero(d.rpe, 'Esforço', 1, 10, true) : '';
+    const feitas = amb.ler('series', CAUDA).filter(function (s) { return s.treino_id === t.id; });
+    const id = t.id + '-' + i + '-' + n; // chave natural: reenviar a mesma série corrige, nunca duplica
+    if (feitas.some(function (s) { return s.id === id; })) { amb.atualizar('series', id, { reps: reps, carga_kg: carga, rpe: rpe }); return {}; }
+    const antes = plano.slice(0, i).reduce(function (a, e) { return a + e.series; }, 0) + n - 1;
+    if (feitas.length !== antes) throw falha('ordem', 'Registre as séries na ordem do treino.');
+    amb.inserir('series', [{ id: id, treino_id: t.id, aluno_id: u.id, ordem_exercicio: i, exercicio: plano[i].nome, numero: n, reps: reps, carga_kg: carga, rpe: rpe, registrado_em: amb.agora().toISOString() }]);
+    return {};
+  },
+  'aluno.concluir': function (amb, u, d) {
+    const t = treinoDoAluno(amb, u, d.treinoId);
+    const resumo = function () { return { resumo: resumoDoTreino(treinosDe(amb, u.id), t.id) }; };
+    if (t.concluido_em) return resumo(); // reenvio após queda de conexão
+    exigirAberto(amb, t);
+    const cardios = lista(d.cardio || [], 'Cardio', 10).map(function (c, i) {
+      if (INTENSIDADES.indexOf(c.intensidade) < 0) throw falha('invalido', 'Escolha a intensidade do cardio.');
+      return { id: t.id + '-' + i, treino_id: t.id, aluno_id: u.id, tipo: texto(c.tipo, 'atividade', 40), minutos: numero(c.minutos, 'Minutos', 1, 600, true),
+        intensidade: c.intensidade, registrado_em: amb.agora().toISOString() };
+    });
+    if (!cardios.length && !amb.ler('series', CAUDA).some(function (s) { return s.treino_id === t.id; })) throw falha('invalido', 'Registre ao menos uma série ou um cardio antes de concluir.');
+    amb.apagar('cardio', function (c) { return c.treino_id === t.id; });
+    if (cardios.length) amb.inserir('cardio', cardios);
+    amb.atualizar('treinos', t.id, { concluido_em: amb.agora().toISOString() });
+    return resumo();
+  },
+};
+
+/** Porta única de entrada: sessão, perfil e vínculo são conferidos aqui, para todas as rotas. */
+function atender(amb, pedido) {
+  try {
+    const rota = String(pedido.rota), dados = pedido.dados || {};
+    if (!Object.prototype.hasOwnProperty.call(ROTAS, rota)) throw falha('invalido', 'Pedido desconhecido.');
+    const executar = function () {
+      let u = null, aluno = null;
+      if (rota !== 'entrar') {
+        u = usuarioDoToken(amb, pedido.token);
+        const area = rota.split('.')[0];
+        if (area !== 'conta' && area !== u.papel) throw falha('proibido', 'Seu perfil não tem acesso a esta área.');
+        if (area === 'personal' && SEM_ALUNO.indexOf(rota) < 0) {
+          aluno = amb.ler('usuarios').find(function (a) { return a.id === dados.alunoId && a.papel === 'aluno' && a.personal_id === u.id; });
+          if (!aluno) throw falha('nao_encontrado', 'Aluno não encontrado.');
+        }
+      }
+      return ROTAS[rota](amb, u, dados, aluno);
+    };
+    return { ok: true, dados: LEITURAS.indexOf(rota) >= 0 ? executar() : amb.travar(executar) };
+  } catch (e) {
+    if (!e.codigo) { amb.registrarErro(e); return { ok: false, codigo: 'interno', erro: 'Algo falhou no servidor. Tente de novo.' }; }
+    return { ok: false, codigo: e.codigo, erro: e.message };
+  }
+}
+</script>
+<script>
+/**
+ * EVOLUÇÃO: progressão de cargas e comparação entre semanas.
+ * Funções puras: recebem treinos montados (ver montarTreino) e devolvem números.
+ */
+const RECUO_RELEVANTE = 0.9; // com a mesma carga, só aponta queda se as repetições caírem mais de 10%
+
+/** O histórico segue o nome do exercício, sem acento nem maiúscula: mudar a programação não o apaga. */
+function chaveExercicio(nome) {
+  return nome.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim() || nome.toLowerCase();
+}
+function soma(l, f) { return l.reduce(function (a, x) { return a + f(x); }, 0); }
+function maiorCarga(series) { return Math.max.apply(null, series.map(function (s) { return s.carga; })); }
+function repsTotais(series) { return soma(series, function (s) { return s.reps; }); }
+function volumeDe(series) { return soma(series, function (s) { return s.reps * s.carga; }); }
+function porData(a, b) { return a.data < b.data ? -1 : a.data > b.data ? 1 : 0; }
+
+/** Uma sessão por exercício e por treino, da mais antiga para a mais recente. */
+function sessoesPorExercicio(treinos) {
+  const mapa = {};
+  treinos.slice().sort(porData).forEach(function (t) {
+    t.exercicios.forEach(function (e) {
+      const series = e.feitas.filter(function (s) { return s.reps > 0; });
+      if (!series.length) return;
+      const k = chaveExercicio(e.nome), item = mapa[k] = mapa[k] || { chave: k, nome: e.nome, sessoes: [] }, ultima = item.sessoes[item.sessoes.length - 1];
+      item.nome = e.nome;
+      if (ultima && ultima.treinoId === t.id) ultima.series = ultima.series.concat(series); // mesmo exercício duas vezes no treino
+      else item.sessoes.push({ treinoId: t.id, data: t.data, series: series, alvo: { series: e.series, reps: e.reps, carga: e.carga } });
+    });
+  });
+  return mapa;
+}
+
+/** Sugere subir a carga só quando as duas últimas sessões cumpriram tudo. Nunca altera a programação. */
+function sugestaoDeCarga(sessoes) {
+  const duas = sessoes.slice(-2);
+  if (duas.length < 2) return null;
+  const cumpriu = duas.every(function (s) {
+    return s.alvo.carga > 0 && s.series.length >= s.alvo.series && s.series.every(function (x) {
+      return x.reps >= s.alvo.reps && x.carga >= s.alvo.carga && (!x.rpe || x.rpe <= 8);
+    });
+  });
+  if (!cumpriu || duas[1].alvo.carga > duas[0].alvo.carga) return null;
+  const atual = Math.min.apply(null, duas[1].series.map(function (s) { return s.carga; }));
+  const passo = atual < 20 ? 1 : Math.max(2.5, Math.floor(atual * 0.05 / 2.5) * 2.5);
+  return { de: atual, para: atual + passo };
+}
+
+function progressaoDe(treinos) {
+  const mapa = sessoesPorExercicio(treinos);
+  return Object.keys(mapa).sort().map(function (k) {
+    const e = mapa[k];
+    return {
+      chave: k, nome: e.nome, recorde: Math.max.apply(null, e.sessoes.map(function (s) { return maiorCarga(s.series); })),
+      sugestao: sugestaoDeCarga(e.sessoes),
+      sessoes: e.sessoes.slice(-12).map(function (s) { return { data: s.data, carga: maiorCarga(s.series), series: s.series }; }),
+    };
+  });
+}
+
+/** Compara duas sessões do mesmo exercício. */
+function compararSessoes(atual, anterior) {
+  if (!anterior) return 'primeiro';
+  const ca = maiorCarga(atual), cb = maiorCarga(anterior), ma = repsTotais(atual) / atual.length, mb = repsTotais(anterior) / anterior.length;
+  if (ca > cb) return ma >= mb - 0.5 ? 'mais_carga' : 'mais_carga_menos_reps';
+  if (ca < cb) return 'menos_carga';
+  const ra = repsTotais(atual), rb = repsTotais(anterior);
+  if (ra > rb) return 'mais_reps';
+  return ra < rb * RECUO_RELEVANTE ? 'menos_reps' : 'estavel';
+}
+/** A melhor sessão do período: maior carga e, no empate, mais repetições. */
+function melhorSessao(sessoes) {
+  return sessoes.slice().sort(function (a, b) { return maiorCarga(b.series) - maiorCarga(a.series) || repsTotais(b.series) - repsTotais(a.series); })[0] || null;
+}
+function resumoSessao(s) { return s ? { carga: maiorCarga(s.series), reps: s.series.map(function (x) { return x.reps; }) } : null; }
+function bateuRecorde(sessoesDoPeriodo, anteriores) {
+  return sessoesDoPeriodo.length > 0 && anteriores.length > 0 &&
+    Math.max.apply(null, sessoesDoPeriodo.map(function (s) { return maiorCarga(s.series); })) > Math.max.apply(null, anteriores.map(function (s) { return maiorCarga(s.series); }));
+}
+
+/** Mostrado ao aluno quando conclui o treino. */
+function resumoDoTreino(treinos, treinoId) {
+  const mapa = sessoesPorExercicio(treinos);
+  return Object.keys(mapa).map(function (k) {
+    const s = mapa[k].sessoes, i = s.findIndex(function (x) { return x.treinoId === treinoId; });
+    if (i < 0) return null;
+    return { nome: mapa[k].nome, situacao: compararSessoes(s[i].series, i ? s[i - 1].series : null), atual: resumoSessao(s[i]), anterior: resumoSessao(s[i - 1]),
+      recorde: bateuRecorde([s[i]], s.slice(0, i)), sugestao: sugestaoDeCarga(s.slice(0, i + 1)) };
+  }).filter(Boolean);
+}
+
+/** Semana (segunda a domingo) contra outra semana anterior, exercício por exercício. */
+function compararSemanas(treinos, segunda, comparar, programacao) {
+  const dentro = function (seg) { const fim = somaDias(seg, 6); return function (x) { return x.data >= seg && x.data <= fim; }; };
+  const naAtual = dentro(segunda), naOutra = dentro(comparar), mapa = sessoesPorExercicio(treinos), exercicios = [];
+  const previstos = {};
+  programacao.forEach(function (d) { d.exercicios.forEach(function (e) { previstos[chaveExercicio(e.nome)] = true; }); });
+  Object.keys(mapa).sort().forEach(function (k) {
+    const s = mapa[k].sessoes, atuais = s.filter(naAtual), a = melhorSessao(atuais), b = melhorSessao(s.filter(naOutra));
+    if (!a && !(b && previstos[k])) return; // exercício trocado pelo personal não aparece como perda
+    const aa = resumoSessao(a), bb = resumoSessao(b);
+    exercicios.push({ chave: k, nome: mapa[k].nome, situacao: a ? (b ? compararSessoes(a.series, b.series) : s[0].data < segunda ? 'sem_comparacao' : 'primeiro') : 'nao_realizado',
+      atual: aa, anterior: bb, variacao: aa && bb && bb.carga > 0 ? Math.round((aa.carga / bb.carga - 1) * 1000) / 10 : null,
+      recorde: bateuRecorde(atuais, s.filter(function (x) { return x.data < segunda; })) });
+  });
+  const total = function (f) { return Math.round(soma(treinos.filter(f), function (t) { return soma(t.exercicios, function (e) { return volumeDe(e.feitas); }); })); };
+  const va = total(naAtual), vb = total(naOutra), feitos = treinos.filter(naAtual);
+  return {
+    segunda: segunda, comparar: comparar, concluidos: feitos.filter(function (t) { return t.concluido; }).length,
+    previstos: programacao.filter(function (d) { return d.exercicios.length; }).length,
+    historico: [5, 4, 3, 2, 1, 0].map(function (n) { const s = somaDias(segunda, -7 * n); return { segunda: s, volume: total(dentro(s)) }; }),
+    volume: va, volumeAnterior: vb, variacaoVolume: vb > 0 ? Math.round((va / vb - 1) * 1000) / 10 : null,
+    minutos: soma(feitos, function (t) { return t.minutos || 0; }), minutosCardio: soma(feitos, function (t) { return soma(t.cardio, function (c) { return c.minutos; }); }),
+    recordes: exercicios.filter(function (e) { return e.recorde; }).length, exercicios: exercicios,
+  };
+}
+</script>
+<script>
+/** Banco em memória com a mesma interface de ambienteGoogle_ (Google.gs). Usado na demonstração e nos testes. */
+function ambienteMemoria(tabelas, opcoes) {
+  const bd = {}, erros = {}, fotos = {};
+  Object.keys(tabelas).forEach((t) => { bd[t] = []; });
+  const amb = {
+    bd, agora: () => new Date(), id: () => amb.bytes(6).map((b) => b.toString(16).padStart(2, '0')).join(''),
+    hoje: () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(amb.agora()),
+    bytes: (n) => [...crypto.getRandomValues(new Uint8Array(n))], hmac: opcoes.hmac,
+    tentativas: (l) => erros[l] || 0, errouSenha: (l) => { erros[l] = (erros[l] || 0) + 1; },
+    registrarErro: (e) => console.error(e), travar: (f) => f(),
+    ler: (t, cauda) => bd[t].slice(cauda ? -cauda : 0).map((l) => ({ ...l })),
+    inserir: (t, ls) => ls.forEach((l) => bd[t].push({ ...Object.fromEntries(tabelas[t].map((c) => [c, ''])), ...l })),
+    atualizar: (t, id, campos) => Object.assign(bd[t].find((l) => l.id === id), campos),
+    apagar: (t, teste) => { bd[t] = bd[t].filter((l) => !teste(l)); },
+    salvarFoto: (b) => { const id = amb.id(); fotos[id] = b; return id; }, lerFoto: (id) => fotos[id], apagarFoto: (id) => { delete fotos[id]; },
+  };
+  return amb;
+}
+if (typeof module !== 'undefined') module.exports = { ambienteMemoria };
+</script>
+<script>
+// Cole aqui o endereço do Apps Script (termina em /exec). Ver README.md, passo 5.
+const API_URL = '';
+</script>
+<script>
+// Dados fictícios da demonstração. Senhas fixas só aqui.
+(() => {
+  const misturar = (t) => { let a = 0x811c9dc5, b = 0x1234567; for (const c of t) { a = Math.imul(a ^ c.charCodeAt(0), 16777619); b = Math.imul(b ^ c.charCodeAt(0), 2654435761) + a | 0; } return (a >>> 0).toString(16) + (b >>> 0).toString(16); };
+  const amb = ambienteMemoria(TABELAS, { hmac: misturar }); // sem segurança real: é só uma demonstração
+  const pessoa = (papel, nome, login, dono) => {
+    const u = criarUsuario(amb, papel, nome, dono), sal = amb.id();
+    amb.atualizar('usuarios', u.id, { login, sal, senha_hash: hashSenha(amb, 'demo', sal) }); return u.id;
+  };
+  const p = pessoa('personal', 'Carla Mendes', 'personal'), ana = pessoa('aluno', 'Ana Souza', 'aluno', p); pessoa('aluno', 'Bruno Lima', 'bruno', p);
+  const fichas = [
+    ['Peito e tríceps', [['Supino reto', 3, 10, 30], ['Crucifixo inclinado', 3, 12, 10], ['Tríceps na polia', 3, 12, 20]]],
+    ['Costas e bíceps', [['Puxada frontal', 3, 10, 40], ['Remada baixa', 3, 10, 35], ['Rosca direta', 3, 12, 15]]],
+    ['Pernas', [['Agachamento livre', 4, 8, 50], ['Leg press', 3, 12, 120], ['Panturrilha em pé', 3, 15, 40]]],
+  ].map(([nome, ex]) => ({ nome, exercicios: ex.map(([n, series, reps, carga]) => ({ nome: n, series, reps, carga })) }));
+  const hoje = amb.hoje();
+  fichas.forEach((f, i) => ROTAS['personal.salvarDia'](amb, null, { dia: (diaDaSemana(hoje) - 1 + i * 2) % 7 + 1, ...f }, { id: ana }));
+  for (let s = 5; s >= 1; s--) fichas.forEach((f, i) => {
+    const dia = somaDias(hoje, -7 * s + i * 2), id = amb.id(), em = dia + 'T21:00:00.000Z', menos = (s - 1) * 2.5;
+    if (s === 3 && i === 1) return;
+    amb.inserir('treinos', [{ id, aluno_id: ana, data: dia, nome: f.nome, iniciado_em: em, concluido_em: dia + 'T21:52:00.000Z', plano_json: JSON.stringify(f.exercicios.map((e) => ({ ...e, carga: Math.max(5, e.carga - menos) }))) }]);
+    f.exercicios.forEach((e, k) => { const estavel = k === 2 && s < 3, recuo = i === 1 && k === 1 && s === 1; for (let n = 1; n <= e.series; n++) amb.inserir('series', [{ id: `${id}-${k}-${n}`, treino_id: id, aluno_id: ana, ordem_exercicio: k, exercicio: e.nome, numero: n, reps: e.reps - (n === e.series && k === 1 ? 1 : 0), carga_kg: Math.max(5, e.carga - (estavel ? 0 : recuo ? 5 : menos)), rpe: n === e.series ? 8 : '', registrado_em: em }]); });
+    if (i !== 1) amb.inserir('cardio', [{ id: id + '-0', treino_id: id, aluno_id: ana, tipo: i ? 'Bicicleta' : 'Esteira', minutos: 20, intensidade: i ? 'moderada' : 'media', registrado_em: em }]);
+  });
+  [66.4, 66, 65.7, 65.1, 64.8, 64.2].forEach((peso, i) => amb.inserir('pesos', [{ id: amb.id(), aluno_id: ana, peso_kg: peso, registrado_em: somaDias(hoje, -36 + i * 7) + 'T10:15:00.000Z' }]));
+  ROTAS['aluno.salvarPerfil'](amb, { id: ana }, { objetivo: 'hipertrofia', altura: 168, nascimento: '1994-05-10', sexo: 'f', atividade: 'moderada' });
+  ROTAS['aluno.salvarDieta'](amb, { id: ana }, { alimentos: { ovo: 'casa', frango: 'casa', arroz: 'casa', feijao: 'casa', banana: 'casa', aveia: 'gosto', iogurte: 'gosto', batata_doce: 'gosto', tomate: 'gosto', brocolis: 'gosto', refrigerante: 'gosto', tilapia: 'nao' }, restricoes: ['amendoim'] });
+  amb.inserir('comentarios', [{ id: amb.id(), aluno_id: ana, treino_id: '', texto: 'Hoje desça a barra do supino mais devagar, contando até três.', criado_em: somaDias(hoje, -1) + 'T15:00:00.000Z' }]);
+  amb.inserir('avaliacoes', [{ id: amb.id(), aluno_id: ana, data: somaDias(hoje, -21), texto: 'Avaliação inicial.', peso_kg: 65.7, gordura_pct: 27.5, musculo_kg: 25.1, agua_pct: 52, gordura_visceral: 5, metabolismo_kcal: 1380, fotos_json: '[]', criado_em: hoje }]);
+  const seg = segundaDe(hoje);
+  ROTAS['personal.salvarSemanal'](amb, { id: p }, { segunda: somaDias(seg, -14), comparar: somaDias(seg, -21), publicar: true, mensagem: 'Boa semana, Ana. As cargas subiram sem perder repetições. Vamos consolidar antes de subir de novo.', proxima: 'Manter as cargas e caprichar na descida do agachamento.', notas: { 'supino reto': 'Execução firme. Continue assim.' } }, { id: ana });
+  window.SERVIDOR_LOCAL = async (pedido) => { await new Promise((r) => setTimeout(r, 250)); return JSON.parse(JSON.stringify(atender(amb, JSON.parse(JSON.stringify(pedido))))); };
+  try { Object.keys(localStorage).filter((k) => k.startsWith('rox:')).forEach((k) => localStorage.removeItem(k)); } catch { /* sem armazenamento */ }
+  // Entrada rápida nos dois perfis
+  const barra = document.getElementById('demo');
+  barra.onclick = async (e) => {
+    const login = e.target.dataset.login; if (!login) return;
+    limparTelas(); iniciarSessao(await api('entrar', { login, senha: 'demo' })); irPara(login === 'personal' ? 'painel' : 'inicio');
+  };
+})();
+</script>
+<script>
+// ---------- HTML seguro: todo valor interpolado é escapado ----------
+class Html { constructor(s) { this.s = s; } }
+const escapar = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const paraHtml = (v) => v instanceof Html ? v.s : Array.isArray(v) ? v.map(paraHtml).join('') : v === null || v === undefined || v === false ? '' : escapar(v);
+const html = (p, ...vs) => new Html(p.reduce((a, s, i) => a + paraHtml(vs[i - 1]) + s));
+const $ = (s, raiz = document) => raiz.querySelector(s);
+const $$ = (s, raiz = document) => [...raiz.querySelectorAll(s)];
+
+// ---------- formatos ----------
+const DIAS = ['', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'];
+const INTENSIDADE = { moderada: 'Moderada', media: 'Média', dificil: 'Difícil' };
+const num = (n) => Number(n).toLocaleString('pt-BR', { maximumFractionDigits: 2 });
+const kg = (n) => n ? num(n) + ' kg' : 'sem carga';
+const data = (iso) => new Date(iso.length > 10 ? iso : iso + 'T12:00:00').toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' });
+const diaMes = (iso) => new Date(iso.length > 10 ? iso : iso + 'T12:00:00').toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+const semanaTexto = (seg) => `${diaMes(seg)} a ${diaMes(outroDia(seg, 6))}`;
+const outroDia = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const sinal = (n) => (n > 0 ? '+' : n < 0 ? '−' : '') + num(Math.abs(n));
+const lerNumero = (t) => { const s = String(t).trim().replace(',', '.'); return /^\d+(\.\d+)?$/.test(s) ? Number(s) : NaN; };
+const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+
+// ---------- armazenamento local ----------
+const guardado = {
+  ler(k) { try { return JSON.parse(localStorage.getItem('rox:' + k)); } catch { return null; } },
+  gravar(k, v) { try { v === null ? localStorage.removeItem('rox:' + k) : localStorage.setItem('rox:' + k, JSON.stringify(v)); } catch { /* segue só em memória */ } },
+};
+
+// ---------- servidor ----------
+const estado = { usuario: null, token: null };
+class ErroApi extends Error { constructor(codigo, msg) { super(msg); this.codigo = codigo; } }
+async function enviarPedido(pedido) {
+  if (window.SERVIDOR_LOCAL) return window.SERVIDOR_LOCAL(pedido); // só a demonstração usa
+  // Corpo como texto simples: o Apps Script não responde à checagem prévia (preflight) do navegador.
+  const r = await fetch(API_URL, { method: 'POST', body: JSON.stringify(pedido), signal: AbortSignal.timeout(45000) });
+  return r.json();
+}
+async function api(rota, dados) {
+  let r;
+  try { r = await enviarPedido({ rota, token: estado.token, dados }); } catch { throw new ErroApi('rede', 'Sem conexão com o servidor. Verifique a internet e tente de novo.'); }
+  if (r.ok) return r.dados;
+  if (r.codigo === 'sessao' && estado.token) { encerrarSessao(); avisar(r.erro); }
+  throw new ErroApi(r.codigo, r.erro);
+}
+function encerrarSessao() { estado.token = estado.usuario = null; guardado.gravar('sessao', null); limparTelas(); fila.itens = []; irPara('entrar'); }
+
+// ---------- interface ----------
+let relogioAviso;
+function avisar(t) { const a = $('#aviso'); a.textContent = t; a.classList.add('ver'); clearTimeout(relogioAviso); relogioAviso = setTimeout(() => a.classList.remove('ver'), 4500); }
+function pintar(conteudo) {
+  $('#app').innerHTML = (estado.usuario ? moldura(conteudo) : html`<main class="entrada">${conteudo}</main>`).s; // moldura: comum.js
+  $$('[data-sair]').forEach((b) => { b.onclick = sair; });
+}
+const esperando = () => pintar(html`<p class="carregando">Carregando…</p>`);
+function falhou(e) {
+  if (e.codigo === 'sessao') return;
+  pintar(html`<section><h2>Não foi possível carregar</h2><p>${e.message}</p><div><button class="forte" id="repetir">Tentar de novo</button></div></section>`);
+  $('#repetir').onclick = () => { limparTelas(); navegar(); };
+}
+/** Trava o botão enquanto a ação roda; em erro, mantém o que foi digitado. */
+async function comBotao(b, rotulo, acao) {
+  const antes = b.textContent; b.disabled = true; b.textContent = rotulo;
+  try { await acao(); } catch (e) { if (!(e instanceof ErroApi)) console.error(e); avisar(e.message); } finally { b.disabled = false; b.textContent = antes; }
+}
+function aoEnviar(form, rotulo, acao) { form.onsubmit = (e) => { e.preventDefault(); comBotao($('[type=submit]', form), rotulo, acao); }; }
+/** Primeiro toque pede confirmação; o segundo executa. */
+function confirmar(b, pergunta, rotulo, acao) {
+  const antes = b.textContent; let pronto = false;
+  b.onclick = () => {
+    if (pronto) return comBotao(b, rotulo, acao);
+    pronto = true; b.textContent = pergunta; setTimeout(() => { if (b.isConnected && !b.disabled) { pronto = false; b.textContent = antes; } }, 4000);
+  };
+}
+function irPara(h) { if (location.hash === '#' + h) navegar(); else location.hash = h; }
+</script>
+<script>
+// Metas e receitas. Roda no aparelho, sem custo de servidor e sem IA.
+// Valores por 100 g do alimento pronto, aproximados: variam com marca, preparo e porção.
+// [código, nome, grupo, refeições (c=café a=almoço l=lanche j=jantar), porção g, proteína, carboidrato, gordura, contém, preparo]
+const ALIMENTOS = [
+  ['ovo', 'Ovo', 'proteina', 'calj', 100, 13, 1, 10, 'ovo', 'Prepare mexido ou cozido, com pouco óleo.'],
+  ['frango', 'Peito de frango', 'proteina', 'aj', 130, 31, 0, 4, 'carne', 'Tempere e grelhe até cozinhar por dentro.'],
+  ['patinho', 'Carne magra (patinho)', 'proteina', 'aj', 120, 33, 0, 7, 'carne', 'Grelhe em fogo alto ou refogue moída.'],
+  ['lombo', 'Lombo suíno', 'proteina', 'aj', 120, 33, 0, 7, 'carne', 'Asse ou grelhe até cozinhar por dentro.'],
+  ['tilapia', 'Tilápia', 'proteina', 'aj', 150, 26, 0, 3, 'peixe', 'Grelhe por cerca de 3 minutos de cada lado.'],
+  ['sardinha', 'Sardinha em lata', 'proteina', 'aj', 80, 25, 0, 14, 'peixe', 'Escorra o óleo antes de servir.'],
+  ['atum', 'Atum em lata', 'proteina', 'alj', 100, 25, 0, 1, 'peixe', 'Escorra e misture com limão.'],
+  ['tofu', 'Tofu', 'proteina', 'aj', 170, 10, 2, 6, 'soja', 'Corte em cubos e doure na frigideira.'],
+  ['soja', 'Proteína de soja hidratada', 'proteina', 'aj', 150, 16, 10, 1, 'soja', 'Hidrate, esprema e refogue com temperos.'],
+  ['iogurte', 'Iogurte natural', 'proteina', 'cl', 200, 4, 5, 3, 'leite', 'Sirva gelado.'],
+  ['leite', 'Leite', 'proteina', 'cl', 250, 3.3, 5, 2, 'leite', 'Bata com a fruta ou sirva à parte.'],
+  ['queijo_minas', 'Queijo minas frescal', 'proteina', 'cl', 60, 17, 3, 17, 'leite', 'Sirva em fatias.'],
+  ['ricota', 'Ricota', 'proteina', 'cl', 80, 12, 4, 9, 'leite', 'Amasse com ervas e uma pitada de sal.'],
+  ['bebida_soja', 'Bebida de soja sem açúcar', 'proteina', 'cl', 250, 3, 2, 2, 'soja', 'Bata com a fruta ou sirva à parte.'],
+  ['grao_de_bico', 'Grão-de-bico', 'proteina', 'alj', 130, 9, 27, 3, '', 'Use cozido, com limão e temperos.'],
+  ['arroz', 'Arroz branco', 'carbo', 'aj', 120, 2.5, 28, 0.3, '', 'Use cozido.'],
+  ['arroz_integral', 'Arroz integral', 'carbo', 'aj', 120, 2.6, 26, 1, '', 'Use cozido.'],
+  ['batata', 'Batata-inglesa', 'carbo', 'aj', 180, 1.5, 17, 0.1, '', 'Cozinhe ou asse.'],
+  ['batata_doce', 'Batata-doce', 'carbo', 'calj', 150, 1, 19, 0.1, '', 'Cozinhe ou asse.'],
+  ['mandioca', 'Mandioca', 'carbo', 'caj', 120, 0.6, 30, 0.3, '', 'Cozinhe bem, até ficar macia.'],
+  ['macarrao', 'Macarrão', 'carbo', 'aj', 140, 5, 30, 1, 'gluten ovo', 'Cozinhe e sirva com molho de tomate.'],
+  ['milho', 'Milho-verde', 'carbo', 'aj', 120, 3.3, 20, 1.3, '', 'Cozinhe ou use em conserva, escorrido.'],
+  ['pao_frances', 'Pão francês', 'carbo', 'cl', 50, 9, 56, 3, 'gluten', 'Aqueça na chapa.'],
+  ['pao_integral', 'Pão integral', 'carbo', 'cl', 50, 10, 46, 4, 'gluten', 'Aqueça na chapa ou na torradeira.'],
+  ['tapioca', 'Tapioca', 'carbo', 'cl', 60, 0, 60, 0, '', 'Espalhe a goma na frigideira quente até firmar.'],
+  ['cuscuz', 'Cuscuz de milho', 'carbo', 'caj', 130, 2.2, 25, 0.7, '', 'Hidrate o flocão e cozinhe no vapor.'],
+  ['aveia', 'Aveia em flocos', 'carbo', 'cl', 35, 14, 64, 8, 'gluten', 'Misture na hora de servir.'],
+  ['feijao', 'Feijão', 'leguminosa', 'aj', 100, 5, 14, 0.5, '', 'Use cozido, com caldo.'],
+  ['lentilha', 'Lentilha', 'leguminosa', 'aj', 100, 7, 17, 0.5, '', 'Use cozida.'],
+  ['ervilha', 'Ervilha', 'leguminosa', 'aj', 80, 5, 14, 0.4, '', 'Refogue rapidamente.'],
+  ['brocolis', 'Brócolis', 'vegetal', 'aj', 100, 2.4, 5, 0.4, '', 'Cozinhe no vapor por 5 minutos.'],
+  ['alface', 'Alface', 'vegetal', 'alj', 50, 1.4, 2, 0.2, '', 'Lave bem e sirva crua.'],
+  ['tomate', 'Tomate', 'vegetal', 'calj', 80, 1, 4, 0.2, '', 'Corte em rodelas.'],
+  ['cenoura', 'Cenoura', 'vegetal', 'aj', 80, 1, 8, 0.2, '', 'Rale crua ou cozinhe no vapor.'],
+  ['couve', 'Couve', 'vegetal', 'aj', 60, 2.5, 5, 0.5, '', 'Refogue por 2 minutos.'],
+  ['abobrinha', 'Abobrinha', 'vegetal', 'aj', 100, 1, 3, 0.2, '', 'Grelhe em rodelas.'],
+  ['beterraba', 'Beterraba', 'vegetal', 'aj', 80, 1.5, 8, 0.1, '', 'Cozinhe ou rale crua.'],
+  ['quiabo', 'Quiabo', 'vegetal', 'aj', 80, 2, 6, 0.2, '', 'Refogue até secar a baba.'],
+  ['banana', 'Banana', 'fruta', 'cl', 90, 1.2, 23, 0.2, '', 'Corte em rodelas.'],
+  ['maca', 'Maçã', 'fruta', 'cl', 130, 0.3, 14, 0.2, '', 'Sirva com casca, bem lavada.'],
+  ['mamao', 'Mamão', 'fruta', 'cl', 160, 0.6, 11, 0.1, '', 'Corte em cubos.'],
+  ['melancia', 'Melancia', 'fruta', 'cl', 200, 0.7, 8, 0.1, '', 'Corte em cubos.'],
+  ['laranja', 'Laranja', 'fruta', 'cl', 150, 1, 11, 0.1, '', 'Sirva em gomos.'],
+  ['manga', 'Manga', 'fruta', 'cl', 120, 0.6, 15, 0.3, '', 'Corte em cubos.'],
+  ['abacaxi', 'Abacaxi', 'fruta', 'cl', 130, 0.7, 13, 0.1, '', 'Corte em rodelas.'],
+  ['morango', 'Morango', 'fruta', 'cl', 130, 0.8, 7, 0.3, '', 'Lave bem antes de cortar.'],
+  ['azeite', 'Azeite', 'gordura', 'aj', 8, 0, 0, 100, '', 'Regue por cima na hora de servir.'],
+  ['abacate', 'Abacate', 'gordura', 'cl', 80, 1.5, 7, 12, '', 'Amasse com limão.'],
+  ['castanhas', 'Castanhas', 'gordura', 'cl', 20, 15, 20, 55, 'castanhas', 'Pique e coloque por cima.'],
+  ['pasta_amendoim', 'Pasta de amendoim', 'gordura', 'cl', 20, 25, 18, 50, 'amendoim', 'Use uma colher de sopa rasa.'],
+].map(([id, nome, grupo, refeicoes, porcao, p, c, g, contem, preparo]) => ({ id, nome, grupo, refeicoes, porcao, p, c, g, contem: contem.split(' ').filter(Boolean), preparo }));
+// Não são proibidos. O app explica e deixa a pessoa decidir.
+const OCASIONAIS = [
+  ['refrigerante', 'Refrigerante', 'Tem muito açúcar e não dá saciedade.', 'Água com gás e limão, ou a versão sem açúcar.'],
+  ['fritura', 'Salgados fritos', 'Concentram muita gordura em pouco volume.', 'Assado no forno ou na fritadeira sem óleo.'],
+  ['doces', 'Doces e chocolate', 'Têm muita caloria em porções pequenas.', 'Fruta no dia a dia e o doce em porção pequena.'],
+  ['embutidos', 'Salsicha e embutidos', 'Têm bastante sal e gordura para pouca proteína.', 'Frango desfiado, ovo ou atum.'],
+  ['biscoito', 'Biscoito recheado', 'Junta açúcar e gordura, e é fácil passar da porção.', 'Fruta com aveia ou pão com pasta de amendoim.'],
+  ['pizza', 'Pizza e lanche de fast-food', 'A porção costuma passar da energia de uma refeição.', 'Em casa, com queijo magro e vegetais.'],
+  ['alcool', 'Bebida alcoólica', 'Atrapalha o sono e a recuperação do treino.', 'Deixe para ocasiões e longe dos dias de treino.'],
+].map(([id, nome, motivo, troca]) => ({ id, nome, motivo, troca }));
+const GRUPOS = { proteina: 'Proteínas', carbo: 'Carboidratos', leguminosa: 'Feijões', vegetal: 'Verduras e legumes', fruta: 'Frutas', gordura: 'Gorduras' };
+const RESTRICOES = { leite: 'Leite e lactose', ovo: 'Ovo', gluten: 'Glúten', peixe: 'Peixe', amendoim: 'Amendoim', castanhas: 'Castanhas', soja: 'Soja', carne: 'Não como carne nem frango' };
+const OBJETIVO = { emagrecimento: 'Emagrecimento', hipertrofia: 'Hipertrofia', manutencao: 'Manutenção de peso' };
+const ATIVIDADE = { leve: 'Leve (até 2 treinos)', moderada: 'Moderada (3 a 4)', alta: 'Alta (5 ou mais)' };
+// g por kg de peso: proteína e, conforme a atividade, carboidrato
+const FATORES = { emagrecimento: { p: 2, c: [2, 2.5, 3] }, hipertrofia: { p: 1.8, c: [3, 4, 5] }, manutencao: { p: 1.6, c: [3, 3.5, 4] } };
+
+/** Devolve metas ou o motivo de não calcular. Menores de 18 e peso baixo para a altura ficam com o profissional. */
+function calcularMetas(perfil, peso, hoje) {
+  if (!perfil) return { falta: 'perfil' };
+  if (!peso) return { falta: 'peso' };
+  const idade = Math.floor((Date.parse(hoje) - Date.parse(perfil.nascimento)) / 31557600000), imc = peso / (perfil.altura / 100) ** 2;
+  if (idade < 18) return { bloqueio: 'As metas são calculadas só para adultos. Quem tem menos de 18 anos deve montar a alimentação com nutricionista ou médico.' };
+  if (imc < 18.5 || (perfil.objetivo === 'emagrecimento' && imc < 20)) return { bloqueio: 'Com o peso e a altura informados, o app não calcula metas. Converse com nutricionista ou médico sobre o melhor caminho para você.' };
+  const i = ['leve', 'moderada', 'alta'].indexOf(perfil.atividade), f = FATORES[perfil.objetivo], gp = perfil.proteina || f.p, gc = perfil.carbo || f.c[i];
+  const basal = 10 * peso + 6.25 * perfil.altura - 5 * idade + (perfil.sexo === 'm' ? 5 : -161); // Mifflin-St Jeor
+  return { gp, gc, proteina: Math.round(peso * gp), carbo: Math.round(peso * gc), gasto: Math.round(basal * [1.375, 1.55, 1.725][i] / 50) * 50, ajustada: !!perfil.proteina };
+}
+
+const REFEICOES = { c: ['Café da manhã', 0.25], a: ['Almoço', 0.3], l: ['Lanche', 0.15], j: ['Jantar', 0.3] };
+const MOLDES = { c: ['proteina', 'carbo', 'fruta'], a: ['proteina', 'carbo', 'leguminosa', 'vegetal', 'gordura'], l: ['proteina', 'fruta', 'gordura'], j: ['proteina', 'carbo', 'vegetal', 'gordura'] };
+const permitido = (a, alimentos, restricoes) => alimentos[a.id] !== 'nao' && !a.contem.some((x) => restricoes.includes(x) || (restricoes.includes('carne') && x === 'peixe'));
+/** Monta uma refeição com o que a pessoa tem e gosta; completa com uma sugestão quando falta um grupo. */
+function criarReceita(refeicao, alimentos, restricoes, metas, sorteio = Math.random) {
+  const tira = (l) => l[Math.floor(sorteio() * l.length)], itens = [];
+  for (const grupo of MOLDES[refeicao]) {
+    const base = ALIMENTOS.filter((a) => a.grupo === grupo && a.refeicoes.includes(refeicao) && permitido(a, alimentos, restricoes));
+    const casa = base.filter((a) => alimentos[a.id] === 'casa'), gosto = base.filter((a) => alimentos[a.id]);
+    const a = casa.length && sorteio() < 0.7 ? tira(casa) : gosto.length ? tira(gosto) : base.length ? tira(base) : null;
+    if (a) itens.push({ ...a, gramas: a.porcao, sugestao: !alimentos[a.id] });
+  }
+  if (!itens.length) return null;
+  const total = (k) => itens.reduce((s, i) => s + i[k] * i.gramas / 100, 0), parte = REFEICOES[refeicao][1];
+  let nivel = 'boa', motivo = 'Junta fontes de proteína, carboidrato e fibras.';
+  if (metas?.proteina) {
+    for (const [grupo, k, alvo] of [['proteina', 'p', metas.proteina * parte], ['carbo', 'c', metas.carbo * parte]]) {
+      const i = itens.find((x) => x.grupo === grupo); if (!i) continue;
+      const fator = Math.min(1.7, Math.max(0.7, 1 + (alvo - total(k)) / (i[k] * i.gramas / 100 || 1)));
+      i.gramas = i.id === 'ovo' ? Math.max(1, Math.round(i.gramas * fator / 50)) * 50 : Math.round(i.gramas * fator / 10) * 10;
+    }
+    if (total('p') < metas.proteina * parte * 0.7) { nivel = 'ajuste'; motivo = 'A proteína ficou abaixo da sua meta para esta refeição. Reforce em outra refeição do dia.'; }
+    else if (total('c') > metas.carbo * parte * 1.3) { nivel = 'ajuste'; motivo = 'O carboidrato passou da sua meta para esta refeição. Diminua um pouco a porção.'; }
+  }
+  if (nivel === 'boa' && !itens.some((i) => i.grupo === 'proteina')) { nivel = 'ajuste'; motivo = 'Falta uma fonte de proteína que caiba nas suas restrições. Combine com seu nutricionista.'; }
+  const nomes = itens.filter((i) => i.grupo !== 'gordura' || refeicao === 'l').map((i, k) => k ? i.nome.toLowerCase() : i.nome);
+  return {
+    refeicao, nome: nomes.length > 1 ? nomes.slice(0, -1).join(', ') + ' e ' + nomes[nomes.length - 1] : nomes[0], nivel, motivo,
+    itens: itens.map((i) => ({ id: i.id, nome: i.nome, qtd: i.id === 'ovo' ? (i.gramas / 50) + (i.gramas > 50 ? ' unidades' : ' unidade') : i.gramas + (['leite', 'bebida_soja'].includes(i.id) ? ' ml' : ' g'), sugestao: i.sugestao })),
+    preparo: itens.map((i) => i.nome + ': ' + i.preparo[0].toLowerCase() + i.preparo.slice(1)), p: Math.round(total('p')), c: Math.round(total('c')), g: Math.round(total('g')),
+  };
+}
+if (typeof module !== 'undefined') module.exports = { ALIMENTOS, OCASIONAIS, RESTRICOES, calcularMetas, criarReceita, MOLDES };
+</script>
+<script>
+// Peças usadas pelas duas áreas.
+// Logomarca principal do manual ROX (lobo no O), em negativo. Mesmo desenho de logo-rox.svg.
+const LOGO = 'M54 97H345C455 97 526 167 526 270C526 343 489 402 432 427L546 620H364L271 452H211V620H54ZM211 227V328H325C355 328 370 308 370 277C370 246 355 227 325 227ZM552 359A319 319 0 1 0 1190 359A319 319 0 1 0 552 359ZM651 359A220 220 0 1 0 1091 359A220 220 0 1 0 651 359ZM758 195L834 279L908 279L984 195L987 323L1030 395L938 437L899 523L844 523L804 437L712 395L755 323ZM782 346L847 377L838 399L794 383ZM960 346L895 377L905 399L948 383ZM843 467L898 467L871 496ZM1143 97L1311 97L1405 236L1498 97L1666 97L1488 359L1666 620L1498 620L1405 482L1311 620L1143 620L1321 359Z';
+const logoRox = html`<svg class="rox" viewBox="54 40 1612 638" role="img" aria-label="ROX"><path fill-rule="evenodd" d="${LOGO}"/></svg>`;
+const MEDIDAS = [['peso_kg', 'Peso', 'kg'], ['gordura_pct', 'Gordura corporal', '%'], ['musculo_kg', 'Massa muscular', 'kg'],
+  ['agua_pct', 'Água corporal', '%'], ['gordura_visceral', 'Gordura visceral', 'nível'], ['metabolismo_kcal', 'Metabolismo basal', 'kcal']];
+// situação -> [texto, cor]
+const SITUACAO = { mais_carga: ['Mais carga', 'sobe'], mais_reps: ['Mais repetições', 'sobe'], mais_carga_menos_reps: ['Mais carga, menos repetições', ''], estavel: ['Estável', ''], primeiro: ['Primeiro registro', ''],
+  sem_comparacao: ['Sem registro para comparar', ''], menos_reps: ['Menos repetições', 'olho'], menos_carga: ['Menos carga', 'olho'], nao_realizado: ['Não realizado', 'olho'] };
+const seloSituacao = (e) => html`<span class="selo ${SITUACAO[e.situacao][1]}">${SITUACAO[e.situacao][0]}</span>${e.recorde && html` <span class="selo sobe">Recorde</span>`}`;
+const sessaoTexto = (s) => s ? `${kg(s.carga)}, ${s.reps.join(' / ')}` : 'sem registro';
+
+const ICONES = { inicio: 'M3 11l9-8 9 8v10h-6v-6H9v6H3z', treinos: 'M6 6v12M3 9v6M18 6v12M21 9v6M6 12h12', peso: 'M4 5h16v15H4zM8 9a5 5 0 018 0l-3 3h-2z', dieta: 'M7 3v18M4 3v5a3 3 0 006 0V3M17 21v-8M17 13c-4-1-3-10 0-10z', perfil: 'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0' };
+const MENU_ALUNO = [['inicio', 'Início'], ['treinos', 'Treinos'], ['peso', 'Peso'], ['dieta', 'Dieta'], ['perfil', 'Perfil']];
+const MENU_PERSONAL = [['painel', 'Visão geral'], ['alunos', 'Meus alunos'], ['programacao', 'Programação'], ['relatorios', 'Relatório semanal'], ['progressao', 'Progressão de cargas'], ['avaliacoes', 'Avaliações físicas'], ['metas', 'Peso e metas'], ['frases', 'Frases do dia'], ['conta', 'Configurações']];
+function moldura(conteudo) {
+  const tela = location.hash.slice(1).split('-')[0];
+  if (estado.usuario.papel === 'personal') {
+    const aqui = { aluno: 'alunos', treino: 'alunos' }[tela] || tela || 'painel';
+    return html`<div class="painel"><details class="lateral" ${matchMedia('(min-width:900px)').matches ? 'open' : ''}><summary><span class="marca">${logoRox}<span>TRAINING<br>PERSONAL</span></span></summary><nav>${MENU_PERSONAL.map(([k, n]) => html`<a href="#${k}" ${k === aqui ? html`aria-current="page"` : ''}>${n}</a>`)}<button data-sair>Sair</button></nav></details><main>${conteudo}</main></div>`;
+  }
+  const aqui = { treino: 'treinos', resumo: 'treinos', evolucao: 'perfil', relatorio: 'perfil', progressao: 'perfil', avaliacoes: 'perfil', conta: 'perfil' }[tela] || tela || 'inicio';
+  return html`<div class="topo"><a class="marca" href="#inicio">${logoRox}<span>TRAINING</span></a></div><main>${conteudo}</main>
+    ${tela !== 'treino' && html`<nav class="rodape">${MENU_ALUNO.map(([k, n]) => html`<a href="#${k}" ${k === aqui ? html`aria-current="page"` : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONES[k]}"/></svg>${n}</a>`)}</nav>`}`;
+}
+
+/** Linha de uma série só. Toque ou passe o mouse em um ponto para ler o valor; a lista abaixo do gráfico traz todos. */
+function graficoLinha(pontos, unidade) {
+  if (pontos.length < 2) return '';
+  const L = 360, A = 170, vs = pontos.map((p) => p.valor), min = Math.min(...vs), max = Math.max(...vs), folga = (max - min) * 0.15 || 1;
+  const x = (i) => 26 + i * (L - 52) / (pontos.length - 1), y = (v) => 128 - (v - min + folga) / (max - min + 2 * folga) * 96, u = pontos.length - 1;
+  const passo = Math.max(22, (L - 52) / u);
+  return html`<div class="grafico"><svg viewBox="0 0 ${L} ${A}" role="img" aria-label="De ${num(vs[0])} a ${num(vs[u])} ${unidade}"><line x1="16" x2="${L - 16}" y1="136" y2="136" stroke="#303832"/>
+    <polyline fill="none" stroke="#b8f34a" stroke-width="2" stroke-linejoin="round" points="${pontos.map((p, i) => x(i) + ',' + y(p.valor)).join(' ')}"/>
+    ${pontos.map((p, i) => html`<g tabindex="0" data-ler="${p.rotulo}: ${num(p.valor)} ${unidade}"><rect x="${x(i) - passo / 2}" y="0" width="${passo}" height="150" fill="transparent"/><circle class="p" cx="${x(i)}" cy="${y(p.valor)}" r="4.5" fill="#b8f34a" stroke="#202820" stroke-width="2"/></g>`)}
+    <text class="v" x="${x(0)}" y="${y(vs[0]) - 12}" text-anchor="${u > 2 ? 'start' : 'middle'}" dx="${u > 2 ? -8 : 0}">${num(vs[0])}</text><text class="v" x="${L - 12}" y="${y(vs[u]) - 12}" text-anchor="end">${num(vs[u])} ${unidade}</text>
+    <text x="16" y="156">${pontos[0].rotulo}</text><text x="${L - 16}" y="156" text-anchor="end">${pontos[u].rotulo}</text></svg><p class="suave leitura" aria-live="polite"></p></div>`;
+}
+['pointerover', 'focusin', 'click'].forEach((ev) => document.addEventListener(ev, (e) => { const g = e.target.closest?.('[data-ler]'); if (g) $('.leitura', g.closest('.grafico')).textContent = g.dataset.ler; }));
+
+function telaProgressao(lista, cabeca, i, base) {
+  const e = lista[i];
+  if (!lista.length) return html`${cabeca}<p>As cargas aparecem aqui depois do primeiro treino registrado.</p>`;
+  if (!e) return html`${cabeca}<ul class="lista">${lista.map((x, k) => { const s = x.sessoes, d = s[s.length - 1].carga - s[0].carga; return html`<li><a class="item" href="#${base}-${k}"><span><b>${x.nome}</b><br><span class="suave">Recorde: ${kg(x.recorde)}${x.sugestao && '. Há sugestão de subir'}</span></span><span class="n"><b>${kg(s[s.length - 1].carga)}</b><br><span class="suave">${s.length > 1 ? sinal(d) + ' kg' : '1 treino'}</span></span></a></li>`; })}</ul>`;
+  const s = e.sessoes, ult = s[s.length - 1];
+  return html`<div><a href="#${base}" class="suave">Todos os exercícios</a><h1>${e.nome}</h1></div>
+    <div class="cartao"><div class="tres"><div class="num"><b>${num(ult.carga)} kg</b><span>Última carga</span></div><div class="num"><b>${sinal(ult.carga - s[0].carga)} kg</b><span>Desde ${diaMes(s[0].data)}</span></div><div class="num"><b>${num(e.recorde)} kg</b><span>Recorde</span></div></div>${graficoLinha(s.map((x) => ({ rotulo: diaMes(x.data), valor: x.carga })), 'kg')}</div>
+    ${e.sugestao && html`<div class="cartao"><h2>Sugestão: de ${num(e.sugestao.de)} para ${num(e.sugestao.para)} kg</h2><p class="suave">As duas últimas vezes cumpriram todas as séries e repetições. O personal confirma a execução e decide.</p></div>`}
+    <section><h2>Últimos treinos</h2><table><thead><tr><th>Data</th><th class="n">Maior carga</th><th class="n">Repetições</th></tr></thead><tbody>${[...s].reverse().map((x) => html`<tr><td>${data(x.data)}</td><td class="n">${kg(x.carga)}</td><td class="n">${x.series.map((k) => k.reps).join(' / ')}</td></tr>`)}</tbody></table></section>`;
+}
+
+function corpoSemanal(r, notas, campo) { // campo: função que desenha a caixa de comentário (só no painel do personal)
+  return html`<div class="cartao"><div class="quatro"><div class="num"><b>${r.concluidos} de ${r.previstos}</b><span>Treinos concluídos</span></div><div class="num"><b>${r.variacaoVolume === null ? num(r.volume) + ' kg' : sinal(r.variacaoVolume) + '%'}</b><span>${r.variacaoVolume === null ? 'Volume total' : 'Volume de treino'}</span></div><div class="num"><b>${r.recordes}</b><span>${r.recordes === 1 ? 'Recorde pessoal' : 'Recordes pessoais'}</span></div><div class="num"><b>${r.minutos} min</b><span>De treino${r.minutosCardio > 0 && `, e ${r.minutosCardio} min de cardio`}</span></div></div>
+      <p class="suave">Volume: ${num(r.volume)} kg nesta semana e ${num(r.volumeAnterior)} kg de ${semanaTexto(r.comparar)}.</p></div>
+    <section><h2>Exercício por exercício</h2><ul class="lista">${r.exercicios.map((e) => html`<li><div class="linha entre"><h3>${e.nome}</h3>${e.variacao ? html`<b>${sinal(e.variacao)}%</b>` : ''}</div><p>${seloSituacao(e)}</p><p class="suave">Esta semana: ${sessaoTexto(e.atual)}<br>Antes: ${sessaoTexto(e.anterior)}</p>${campo ? campo(e) : notas[e.chave] && html`<p class="texto">${notas[e.chave]}</p>`}</li>`)}</ul></section>`;
+}
+
+function listaAvaliacoes(l, acoes) {
+  return l.map((r) => html`<section class="cartao"><h2>${new Date(r.data + 'T12:00:00').toLocaleDateString('pt-BR')}</h2>${Object.keys(r.bio).length > 0 && html`<table><tbody>${MEDIDAS.filter(([k]) => k in r.bio).map(([k, n, u]) => html`<tr><td>${n}</td><td class="n">${u === 'nível' ? 'nível ' + num(r.bio[k]) : num(r.bio[k]) + ' ' + u}</td></tr>`)}</tbody></table>`}${r.texto && html`<p class="texto">${r.texto}</p>`}<div class="fotos" id="f-${r.id}"></div><div class="linha">${r.fotos.length > 0 && html`<button data-fotos="${r.id}">Ver ${plural(r.fotos.length, 'foto', 'fotos')}</button>`}${acoes && html`<button class="leve perigo" data-apagar="${r.id}">Excluir avaliação</button>`}</div></section>`);
+}
+function ligarFotos(l, rota, extra) {
+  $$('[data-fotos]').forEach((b) => { b.onclick = () => comBotao(b, 'Abrindo fotos…', async () => {
+    const r = l.find((x) => x.id === b.dataset.fotos), fotos = await Promise.all(r.fotos.map((fotoId) => api(rota, { ...extra, fotoId }))), alvo = $('#f-' + r.id);
+    if (!alvo) return;
+    alvo.innerHTML = fotos.map((x, i) => html`<img alt="Foto ${i + 1} da avaliação" src="data:image/jpeg;base64,${x.jpeg}">`.s).join(''); b.hidden = true;
+  }); });
+}
+
+// ---------- imagens para compartilhar ----------
+async function desenharArte(altura, pintura, topo) { // topo: altura em que entra a logomarca
+  const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = 1080; c.height = altura;
+  x.fillStyle = '#101211'; x.fillRect(0, 0, 1080, altura); x.fillStyle = '#b8f34a'; x.fillRect(0, 0, 1080, 24);
+  const escrever = (t, y, tam, cor, peso = 700, max = 8) => { // devolve a posição após o texto
+    x.font = `${peso} ${tam}px -apple-system, system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif`; x.fillStyle = cor;
+    const linhas = []; let l = '';
+    for (const p of String(t).split(/\s+/)) { if (l && x.measureText(l + ' ' + p).width > 900) { linhas.push(l); l = p; } else l = l ? l + ' ' + p : p; }
+    linhas.push(l); if (linhas.length > max) { linhas.length = max; linhas[max - 1] += '…'; }
+    linhas.forEach((s, i) => x.fillText(s, 90, y + i * tam * 1.28)); return y + linhas.length * tam * 1.28;
+  };
+  pintura(escrever, x);
+  x.translate(90, topo); x.scale(0.14, 0.14); x.translate(-54, -40); x.fillStyle = '#ffffff'; x.fill(new Path2D(LOGO), 'evenodd');
+  return c;
+}
+// Nos Stories a logo fica abaixo da faixa que o Instagram cobre com o nome do perfil.
+const arteFrase = (f, altura) => desenharArte(altura, (e) => { const y = e(f.frase, altura > 1500 ? 880 : 420, f.frase.length > 110 ? 60 : 84, '#ffffff'); e(f.autor, y + 10, 42, '#aab5ac', 500); }, altura > 1500 ? 280 : 100);
+/** Relatório da semana em gráficos. O conteúdo fica entre as faixas que o Instagram cobre no alto e embaixo. */
+const arteSemana = (r, mensagem) => desenharArte(1920, (e, x) => {
+  const VERDE = '#b8f34a', CINZA = '#59655b', SUAVE = '#aab5ac', BRANCO = '#ffffff', AMBAR = '#d8a657';
+  const t = (s, px, y, tam, cor = BRANCO, peso = 500, lado = 'left', max) => {
+    x.font = `${peso} ${tam}px -apple-system, system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif`; x.fillStyle = cor; x.textAlign = lado;
+    s = String(s); if (max && x.measureText(s).width > max) { while (s && x.measureText(s + '…').width > max) s = s.slice(0, -1); s = s.trim() + '…'; }
+    x.fillText(s, px, y); x.textAlign = 'left';
+  };
+  const caixa = (px, y, w, h, cor, raio) => { x.fillStyle = cor; x.beginPath(); x.roundRect(px, y, w, h, raio); x.fill(); };
+  t(semanaTexto(r.segunda), 990, 288, 38, SUAVE, 500, 'right');
+
+  // 1. frequência em anel, com os números da semana ao lado
+  const parte = Math.min(1, r.previstos ? r.concluidos / r.previstos : r.concluidos ? 1 : 0);
+  x.lineWidth = 26; x.strokeStyle = '#303832'; x.beginPath(); x.arc(200, 492, 97, 0, 7); x.stroke();
+  if (parte) { x.strokeStyle = VERDE; x.lineCap = parte < 1 ? 'round' : 'butt'; x.beginPath(); x.arc(200, 492, 97, -Math.PI / 2, -Math.PI / 2 + parte * 2 * Math.PI); x.stroke(); }
+  t(`${r.concluidos}/${r.previstos}`, 200, 504, 56, BRANCO, 700, 'center'); t('treinos', 200, 540, 28, SUAVE, 500, 'center');
+  [[r.variacaoVolume === null ? '–' : sinal(Math.round(r.variacaoVolume)) + '%', 'de volume', 370], [r.recordes, r.recordes === 1 ? 'recorde' : 'recordes', 640], [r.minutos + r.minutosCardio, 'minutos', 820]].forEach(([n, rot, px]) => { t(n, px, 500, 62, VERDE, 700, 'left', 250); t(rot, px, 542, 32, BRANCO); });
+  let y = 690;
+
+  // 2. volume das últimas semanas
+  const h = (r.historico || [{ segunda: r.comparar, volume: r.volumeAnterior }, { segunda: r.segunda, volume: r.volume }]).filter((s, i, l) => l.slice(0, i + 1).some((k) => k.volume)), maior = Math.max(0, ...h.map((s) => s.volume));
+  if (maior > 0) {
+    t('Volume por semana', 90, y, 38, BRANCO, 700); t('carga x repetições, em kg', 990, y, 28, SUAVE, 500, 'right');
+    const passo = 900 / h.length, base = y + 240;
+    h.forEach((s, i) => {
+      const meio = 90 + passo * (i + 0.5), alt = s.volume / maior * 160, atual = i === h.length - 1;
+      if (s.volume) caixa(meio - 38, base - Math.max(alt, 4), 76, Math.max(alt, 4), atual ? VERDE : CINZA, [8, 8, 0, 0]);
+      t(s.volume ? s.volume >= 1000 ? (s.volume / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' mil' : num(s.volume) : '–', meio, base - alt - 14, 28, atual ? BRANCO : SUAVE, 600, 'center'); t(diaMes(s.segunda), meio, base + 38, 26, SUAVE, 500, 'center');
+    });
+    y = base + 120;
+  }
+
+  // 3. maiores avanços de carga
+  const av = r.exercicios.filter((k) => k.variacao > 0).sort((a, b) => b.variacao - a.variacao).slice(0, 5);
+  if (av.length) {
+    t('Maiores avanços de carga', 90, y, 38, BRANCO, 700); t(`contra ${semanaTexto(r.comparar)}`, 990, y, 28, SUAVE, 500, 'right'); y += 66;
+    av.forEach((k) => { t(k.nome, 90, y, 32, BRANCO, 500, 'left', 350); const w = Math.max(8, k.variacao / av[0].variacao * 140); caixa(460, y - 24, w, 26, VERDE, [0, 6, 6, 0]); t(`+${Math.max(1, Math.round(k.variacao))}%`, 472 + w, y, 28, SUAVE, 600); t(`${num(k.anterior.carga)} para ${kg(k.atual.carga)}`, 990, y, 30, BRANCO, 600, 'right', 280); y += 58; });
+    y += 44;
+  }
+
+  // 4. como ficaram os exercícios
+  const grupos = [['Avançaram', VERDE, (k) => k.recorde || SITUACAO[k.situacao][1] === 'sobe'], ['Atenção', AMBAR, (k) => SITUACAO[k.situacao][1] === 'olho'], ['Estáveis ou novos', CINZA, () => true]], conta = [0, 0, 0];
+  r.exercicios.forEach((k) => { conta[grupos.findIndex((g) => g[2](k))]++; });
+  if (r.exercicios.length) {
+    t('Exercícios da semana', 90, y, 38, BRANCO, 700); y += 28;
+    let px = 90, lx = 90; const visiveis = [0, 2, 1].filter((i) => conta[i]), util = 900 - 6 * (visiveis.length - 1);
+    visiveis.forEach((i) => { const w = conta[i] / r.exercicios.length * util; caixa(px, y, w, 34, grupos[i][1], 6); px += w + 6; });
+    visiveis.forEach((i) => { const s = `${grupos[i][0]}: ${conta[i]}`; caixa(lx, y + 59, 22, 22, grupos[i][1], 5); t(s, lx + 34, y + 81, 30); lx += x.measureText(s).width + 84; });
+    y += 160;
+  }
+  if (mensagem) e(mensagem, y, 34, SUAVE, 500, 2);
+}, 240);
+/** Mostra a imagem e tenta o compartilhamento do celular; sem ele, baixa o arquivo. */
+async function mostrarArte(alvo, canvas, nome) {
+  const url = canvas.toDataURL('image/png'), blob = await new Promise((r) => canvas.toBlob(r, 'image/png')), arquivo = new File([blob], nome, { type: 'image/png' });
+  alvo.innerHTML = html`<img class="arte" src="${url}" alt="Imagem pronta para compartilhar"><div class="linha" style="justify-content:center"><button class="forte">Compartilhar imagem</button></div><p class="suave" style="text-align:center">Ou segure o dedo na imagem para salvar.</p>`.s;
+  $('button', alvo).onclick = async () => {
+    try { if (navigator.canShare?.({ files: [arquivo] })) return await navigator.share({ files: [arquivo] }); } catch (e) { if (e.name === 'AbortError') return; }
+    if (window.SERVIDOR_LOCAL) return avisar('Nesta demonstração, segure o dedo na imagem para salvar.');
+    const a = document.createElement('a'); a.href = url; a.download = nome; a.click();
+  };
+  alvo.scrollIntoView({ block: 'nearest' });
+}
+
+function telaConta(cabeca) {
+  pintar(html`${cabeca}<p>Seu login: <b>${estado.usuario.login}</b></p><form class="cartao" id="senha"><h2>Trocar senha</h2><label>Senha atual<input type="password" name="atual" required autocomplete="current-password"></label><label>Nova senha (8 caracteres ou mais)<input type="password" name="nova" required minlength="8" autocomplete="new-password"></label><button type="submit" class="forte">Trocar senha</button></form><button data-sair>Sair</button>`);
+  const f = $('#senha');
+  aoEnviar(f, 'Trocando…', async () => { const r = await api('conta.trocarSenha', { atual: f.atual.value, nova: f.nova.value }); estado.token = estado.usuario.token = r.token; guardado.gravar('sessao', estado.usuario); f.reset(); avisar('Senha trocada. Outros aparelhos foram desconectados.'); });
+}
+</script>
+<script>
+let ficha = null, painel = null, alunoAtual = null, acesso = null; // acesso = login e senha recém-gerados, exibidos uma única vez
+
+const cartaoAcesso = () => acesso && html`<div class="cartao acesso"><h2>Acesso de ${acesso.nome}</h2>
+  <dl><dt>Login</dt><dd>${acesso.login}</dd><dt>Senha</dt><dd>${acesso.senha}</dd></dl>
+  <p class="suave">Envie agora ao aluno. A senha não aparece de novo; se ela se perder, gere outra.</p>
+  <div class="linha"><button class="forte" id="copiar">Copiar mensagem</button><button id="fechar">Já enviei</button></div></div>`;
+function ligarAcesso(redesenhar) {
+  if (!$('#copiar')) return;
+  $('#copiar').onclick = async () => {
+    const onde = window.SERVIDOR_LOCAL ? '' : `\n${location.origin}${location.pathname}`;
+    try { await navigator.clipboard.writeText(`Seu acesso ao ROX TRAINING:${onde}\nLogin: ${acesso.login}\nSenha: ${acesso.senha}`); avisar('Mensagem copiada.'); } catch { avisar('Não deu para copiar. Selecione o login e a senha na tela.'); }
+  };
+  $('#fechar').onclick = () => { acesso = null; redesenhar(); };
+}
+
+
+async function carregarPainel() { const v = visita, r = await api('personal.painel'); if (v !== visita) return false; painel = r; return true; }
+async function rotaPersonal(tela, id, extra) {
+  if (tela === 'frases') return telaFrases();
+  if (tela === 'conta') return telaConta(html`<h1>Configurações</h1>`);
+  const deAluno = { aluno: telaAluno, treino: () => detalheTreino(extra), programacao: () => extra ? editarDia(Number(extra)) : telaProgramacao(), relatorios: () => telaSemanal(extra && `${extra.slice(0, 4)}-${extra.slice(4, 6)}-${extra.slice(6)}`), progressao: () => pintar(telaProgressao(ficha.progressao, escolher('Progressão de cargas', 'progressao'), extra, `progressao-${ficha.id}`)), avaliacoes: telaAvaliar, metas: telaMetas }[tela];
+  if (!painel || !deAluno) { esperando(); if (!await carregarPainel()) return; }
+  if (!deAluno) return tela === 'alunos' ? telaAlunos() : telaPainel();
+  id = id || alunoAtual || painel.alunos[0]?.id;
+  if (!id) return irPara('alunos');
+  if (!ficha || ficha.id !== id || (tela === 'aluno')) { esperando(); const v = visita, f = await api('personal.ficha', { alunoId: id }); if (v !== visita) return; ficha = f; }
+  alunoAtual = id;
+  await deAluno();
+  const s = $('#qual-aluno'); if (s) s.onchange = () => irPara(`${s.dataset.tela}-${s.value}`);
+}
+/** Título com troca de aluno, igual em todas as áreas do menu. */
+const escolher = (titulo, tela) => html`<div class="linha entre"><h1 style="flex:1 1 240px">${titulo}</h1><label style="flex:1 1 220px;max-width:320px">Aluno<select id="qual-aluno" data-tela="${tela}">${painel.alunos.map((a) => html`<option value="${a.id}" ${a.id === ficha.id ? 'selected' : ''}>${a.nome}</option>`)}</select></label></div>`;
+
+// ---------- visão geral e alunos ----------
+function telaPainel() {
+  const p = painel, a = p.alunos, max = Math.max(1, ...p.semanas.map((s) => s.treinos)), pend = a.filter((x) => x.avaliacaoPendente);
+  if (!a.length) return telaAlunos();
+  pintar(html`<div><p class="suave">${new Date(p.hoje + 'T12:00:00').toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}</p><h1>Visão geral</h1></div>
+    <div class="quatro">${[[a.filter((x) => x.ativo).length, 'Alunos que treinaram em 30 dias'], [p.treinos30, 'Treinos concluídos em 30 dias'], [a.filter((x) => x.evoluindo).length, 'Alunos com progressão em 30 dias'], [pend.length, 'Sem avaliação há mais de 60 dias']].map(([n, t]) => html`<div class="cartao num"><b>${n}</b><span>${t}</span></div>`)}</div>
+    <div class="grade"><section class="cartao"><h2>Treinos concluídos por semana</h2><div class="colunas">${p.semanas.map((s, i) => html`<div title="Semana de ${semanaTexto(s.segunda)}: ${s.treinos}"><b>${s.treinos}</b><i style="height:${Math.max(2, s.treinos / max * 100)}px"></i>${i === 3 ? 'Esta' : diaMes(s.segunda)}</div>`)}</div></section>
+      <section class="cartao"><h2>Atividade recente</h2>${p.atividades.length ? html`<table><tbody>${p.atividades.map((x) => html`<tr><td><a href="#aluno-${x.alunoId}">${x.nome}</a><br><span class="suave">${x.texto}</span></td><td class="n suave">${data(x.em)}</td></tr>`)}</tbody></table>` : html`<p class="suave">Os treinos dos alunos aparecem aqui.</p>`}</section>
+      ${pend.length > 0 && html`<section class="cartao"><h2>Avaliações pendentes</h2>${pend.map((x) => html`<p><a href="#avaliacoes-${x.id}">${x.nome}</a></p>`)}</section>`}</div>`);
+}
+function telaAlunos() {
+  pintar(html`<h1>Meus alunos</h1>${cartaoAcesso()}<div class="grade">
+    ${painel.alunos.length ? html`<ul class="lista">${painel.alunos.map((a) => html`<li><a class="item" href="#aluno-${a.id}"><span><b>${a.nome}</b><br><span class="suave">${a.ultimo ? 'Último treino: ' + data(a.ultimo) : 'Ainda não treinou'}</span></span><span class="n">${a.naSemana} de ${a.previstos}<br><span class="suave">na semana</span></span></a></li>`)}</ul>` : html`<p>Cadastre o primeiro aluno para montar a programação dele.</p>`}
+    <form class="cartao" id="novo"><h2>Cadastrar aluno</h2><label>Nome completo<input name="nome" required maxlength="80" autocomplete="off"></label><button type="submit" class="forte">Cadastrar e gerar acesso</button></form></div>`);
+  ligarAcesso(telaAlunos);
+  aoEnviar($('#novo'), 'Cadastrando…', async () => {
+    acesso = await api('personal.criarAluno', { nome: $('#novo').nome.value });
+    painel.alunos.push({ id: acesso.id, nome: acesso.nome, ultimo: null, naSemana: 0, previstos: 0, avaliacaoPendente: true });
+    painel.alunos.sort((a, b) => a.nome.localeCompare(b.nome)); telaAlunos(); scrollTo(0, 0);
+  });
+}
+function telaAluno() {
+  const f = ficha, nomeTreino = (id) => { const t = f.treinos.find((x) => x.id === id); return t ? `, sobre ${t.nome} (${data(t.data)})` : ''; };
+  pintar(html`<div><a href="#alunos" class="suave">Meus alunos</a><h1>${f.nome}</h1></div>${acesso?.id === f.id && cartaoAcesso()}
+    <nav class="abas">${[['programacao', 'Programação'], ['relatorios', 'Relatório semanal'], ['progressao', 'Cargas'], ['avaliacoes', 'Avaliações'], ['metas', 'Peso e metas']].map(([k, n]) => html`<a href="#${k}-${f.id}">${n}</a>`)}</nav>
+    <div class="grade"><section><h2>Treinos das últimas 12 semanas</h2>${f.treinos.length ? html`<ul class="lista">${f.treinos.map((t) => html`<li><a class="item" href="#treino-${f.id}-${t.id}"><span><b>${t.nome}</b><br><span class="suave">${data(t.data)}${!t.concluido && ', não concluído'}</span></span><span class="n">${t.seriesFeitas} de ${t.seriesPrevistas} séries<br><span class="suave">${num(t.volume)} kg</span></span></a></li>`)}</ul>` : html`<p class="suave">Os treinos aparecem aqui assim que o aluno registrar a primeira série.</p>`}</section>
+    <div style="display:grid;gap:22px"><section class="cartao"><h2>Comentários</h2>${formComentario()}${f.comentarios.map((c) => html`<div><p class="texto">${c.texto}</p><div class="linha entre"><span class="suave">${data(c.em)}${nomeTreino(c.treinoId)}</span><button class="leve perigo" data-apagar="${c.id}">Excluir</button></div></div>`)}</section>
+    <section class="cartao"><h2>Acesso do aluno</h2><p>Login: <b>${f.login}</b></p><div><button id="senha">Gerar nova senha</button></div></section></div></div>`);
+  ligarAcesso(telaAluno); ligarComentario('', telaAluno);
+  confirmar($('#senha'), 'Confirmar: a senha atual deixa de valer', 'Gerando…', async () => { acesso = await api('personal.novaSenha', { alunoId: f.id }); telaAluno(); scrollTo(0, 0); });
+  $$('[data-apagar]').forEach((b) => confirmar(b, 'Confirmar exclusão', 'Excluindo…', async () => { ficha = await api('personal.apagarComentario', { alunoId: f.id, id: b.dataset.apagar }); telaAluno(); }));
+}
+function detalheTreino(id) {
+  const t = ficha.treinos.find((x) => x.id === id);
+  if (!t) return irPara(`aluno-${ficha.id}`);
+  const notas = ficha.comentarios.filter((c) => c.treinoId === id);
+  pintar(html`<div><a href="#aluno-${ficha.id}" class="suave">${ficha.nome}</a><h1>${t.nome}</h1><p class="suave">${data(t.data)}, ${t.concluido ? 'concluído' : 'não concluído'}. ${t.seriesFeitas} de ${t.seriesPrevistas} séries, ${num(t.volume)} kg no total${t.minutos && `, ${t.minutos} min`}.</p></div>
+    ${t.exercicios.map((e) => html`<section><div><h2>${e.nome}</h2><p class="suave">Previsto: ${e.series} x ${e.reps}, ${kg(e.carga)}</p></div>
+      ${e.feitas.length ? html`<table><thead><tr><th>Série</th><th class="n">Repetições</th><th class="n">Carga</th></tr></thead><tbody>${e.feitas.map((s) => html`<tr><td>${s.numero}${s.rpe && html` <span class="suave">esforço ${s.rpe}</span>`}</td><td class="n">${s.reps}</td><td class="n">${kg(s.carga)}</td></tr>`)}</tbody></table>` : html`<p>Nenhuma série registrada.</p>`}</section>`)}
+    <section><h2>Cardio</h2>${t.cardio.length ? t.cardio.map((c) => html`<p>${c.tipo}: ${c.minutos} min, ${INTENSIDADE[c.intensidade].toLowerCase()}</p>`) : html`<p class="suave">Nenhum cardio registrado.</p>`}</section>
+    <section><h2>Comentários deste treino</h2>${notas.map((c) => html`<p class="texto">${c.texto}</p>`)}${formComentario()}</section>`);
+  ligarComentario(id, () => detalheTreino(id));
+}
+
+const formComentario = () => html`<form id="comentar"><label>Novo comentário (o aluno vê na área dele)<textarea name="texto" required maxlength="2000"></textarea></label><div><button type="submit" class="forte">Publicar comentário</button></div></form>`;
+function ligarComentario(treinoId, depois) {
+  aoEnviar($('#comentar'), 'Publicando…', async () => { ficha = await api('personal.comentar', { alunoId: ficha.id, treinoId, texto: $('#comentar').texto.value }); avisar('Comentário publicado.'); depois(); });
+}
+
+// ---------- programação ----------
+function telaProgramacao() {
+  pintar(html`${escolher('Programação', 'programacao')}<p class="suave">A semana se repete até você mudar. O treino que o aluno já começou não é alterado, e o histórico de cada exercício continua.</p>
+    <ul class="lista">${ficha.programacao.map((d) => html`<li><a class="item" href="#programacao-${ficha.id}-${d.dia}"><span class="dia"><i>${DIAS[d.dia].slice(0, 3)}</i><span><b>${d.exercicios.length ? d.nome : 'Descanso'}</b><br><span class="suave">${d.exercicios.length ? plural(d.exercicios.length, 'exercício', 'exercícios') : 'Montar treino'}</span></span></span></a></li>`)}</ul>`);
+}
+function editarDia(n) {
+  const original = ficha.programacao[n - 1];
+  if (!original) return irPara(`programacao-${ficha.id}`);
+  const nomes = [...new Set([...ficha.progressao.map((e) => e.nome), ...ficha.programacao.flatMap((d) => d.exercicios.map((e) => e.nome))])].sort();
+  const novo = () => ({ nome: '', series: 3, reps: 12, carga: 0 });
+  const tinha = original.exercicios.length > 0;
+  const d = { nome: original.nome, exercicios: tinha ? original.exercicios.map((e) => ({ ...e })) : [novo()] };
+  const colher = () => {
+    d.nome = $('#dia').nomeDia.value;
+    d.exercicios = $$('.exercicio').map((x) => ({ nome: $('[name=nome]', x).value, series: $('[name=series]', x).value, reps: $('[name=reps]', x).value, carga: $('[name=carga]', x).value }));
+  };
+  const salvar = async (exercicios, msg) => { ficha = await api('personal.salvarDia', { alunoId: ficha.id, dia: n, nome: exercicios.length ? d.nome : '', exercicios }); avisar(msg); irPara(`programacao-${ficha.id}`); };
+  const desenhar = () => {
+    pintar(html`<div><a href="#programacao-${ficha.id}" class="suave">Programação de ${ficha.nome}</a><h1>${DIAS[n]}</h1></div>
+      <form id="dia"><label>Nome do treino<input name="nomeDia" required maxlength="60" value="${d.nome}" placeholder="Ex.: Peito e tríceps"></label>
+      ${d.exercicios.map((e, i) => html`<div class="exercicio"><label>Exercício ${i + 1}<input name="nome" required maxlength="80" list="exercicios" autocomplete="off" value="${e.nome}"></label>
+        <div class="tres"><label>Séries<input name="series" inputmode="numeric" required value="${e.series}"></label><label>Repetições<input name="reps" inputmode="numeric" required value="${e.reps}"></label><label>Carga (kg)<input name="carga" inputmode="decimal" required value="${String(e.carga).replace('.', ',')}"></label></div>
+        <div class="linha entre">${i ? html`<button type="button" class="leve" data-sobe="${i}">Mover para cima</button>` : html`<span></span>`}${d.exercicios.length > 1 && html`<button type="button" class="leve perigo" data-tira="${i}">Remover</button>`}</div></div>`)}
+      <button type="button" id="mais">Adicionar exercício</button><datalist id="exercicios">${nomes.map((x) => html`<option value="${x}">`)}</datalist><p class="suave">Use carga 0 para exercícios com o peso do corpo. Repita o mesmo nome para manter o histórico do exercício.</p>
+      <button type="submit" class="forte grande">Salvar ${DIAS[n].toLowerCase()}</button>${tinha && html`<button type="button" class="leve perigo" id="descanso">Tornar dia de descanso</button>`}</form>`);
+    $('#mais').onclick = () => { colher(); d.exercicios.push(novo()); desenhar(); $$('.exercicio [name=nome]').pop().focus(); };
+    $$('[data-tira]').forEach((b) => { b.onclick = () => { colher(); d.exercicios.splice(b.dataset.tira, 1); desenhar(); }; });
+    $$('[data-sobe]').forEach((b) => { b.onclick = () => { colher(); const i = +b.dataset.sobe; d.exercicios.splice(i - 1, 0, d.exercicios.splice(i, 1)[0]); desenhar(); }; });
+    aoEnviar($('#dia'), 'Salvando…', () => { colher(); return salvar(d.exercicios.map((e) => ({ nome: e.nome, series: lerNumero(e.series), reps: lerNumero(e.reps), carga: lerNumero(e.carga) })), 'Treino salvo.'); });
+    if (tinha) confirmar($('#descanso'), 'Confirmar: apagar o treino deste dia', 'Salvando…', () => salvar([], 'Dia de descanso salvo.'));
+  };
+  desenhar();
+}
+
+
+// ---------- relatório semanal ----------
+async function telaSemanal(seg) {
+  const semanas = Array.from({ length: 12 }, (_, i) => outroDia(ficha.segunda, -7 * i)), comTreino = (s) => ficha.treinos.some((t) => t.data >= s && t.data <= outroDia(s, 6));
+  const segunda = semanas.includes(seg) ? seg : semanas.slice(1).find(comTreino) || ficha.segunda, salvo = ficha.semanais.find((r) => r.segunda === segunda), cab = escolher('Relatório semanal', 'relatorios');
+  const opcao = (s, sel) => html`<option value="${s}" ${s === sel ? 'selected' : ''}>${semanaTexto(s)}${s === ficha.segunda && ' (atual)'}${!comTreino(s) && ', sem treino'}</option>`;
+  const ligarTroca = () => { $('#semana').onchange = () => irPara(`relatorios-${ficha.id}-${$('#semana').value.replace(/-/g, '')}`); };
+  const seletor = html`<label>Semana<select id="semana">${semanas.map((s) => opcao(s, segunda))}</select></label>`;
+  const botaoImagem = (r, texto) => { $('#imagem').onclick = () => comBotao($('#imagem'), 'Criando…', async () => mostrarArte($('#arte'), await arteSemana(r, texto()), 'rox-semana.png')); };
+  if (salvo && salvo.status !== 'rascunho') {
+    pintar(html`${cab}${seletor}<p><span class="selo sobe">${salvo.status === 'visualizado' ? 'Visualizado pelo aluno' : 'Publicado, ainda não visto'}</span></p><section class="cartao"><h2>Sua mensagem</h2><p class="texto">${salvo.mensagem}</p>${salvo.proxima && html`<h3>Próxima semana</h3><p class="texto">${salvo.proxima}</p>`}</section>${corpoSemanal(salvo.retrato, salvo.notas)}<button id="imagem">Criar imagem para compartilhar</button><div id="arte"></div>`);
+    botaoImagem(salvo.retrato, () => salvo.mensagem); return ligarTroca();
+  }
+  const anteriores = Array.from({ length: 8 }, (_, i) => outroDia(segunda, -7 * (i + 1)));
+  let comparar = salvo?.comparar || anteriores.find(comTreino) || anteriores[0], r, rasc = salvo || { mensagem: '', proxima: '', notas: {} };
+  const v = visita, alunoId = ficha.id;
+  const desenhar = () => {
+    pintar(html`${cab}<form id="semanal"><div class="dois">${seletor}<label>Comparar com<select id="comparar">${anteriores.map((s) => opcao(s, comparar))}</select></label></div>
+      ${segunda === ficha.segunda && html`<p class="suave">Esta semana ainda não terminou. Depois de publicado, o relatório não muda mais.</p>`}
+      ${corpoSemanal(r, {}, (e) => html`<label>Comentário (opcional)<input data-nota="${e.chave}" maxlength="500" value="${rasc.notas[e.chave]}"></label>`)}
+      <section class="cartao"><h2>Sua avaliação</h2><label>Mensagem para o aluno<textarea name="mensagem" maxlength="2000">${rasc.mensagem}</textarea></label><label>Próxima semana (opcional)<textarea name="proxima" maxlength="1000">${rasc.proxima}</textarea></label></section>
+      <div class="linha"><button type="button" class="forte" id="publicar">Publicar relatório semanal</button><button type="submit">Salvar rascunho</button></div><p class="suave">O aluno só vê depois que você publicar.</p></form>`);
+    ligarTroca(); const s = $('#qual-aluno'); s.onchange = () => irPara(`relatorios-${s.value}`);
+    const f = $('#semanal'), colher = () => ({ mensagem: f.mensagem.value, proxima: f.proxima.value, notas: Object.fromEntries($$('[data-nota]').map((x) => [x.dataset.nota, x.value])) });
+    const salvar = async (publicar) => { ficha = await api('personal.salvarSemanal', { alunoId, segunda, comparar, publicar, ...colher() }); avisar(publicar ? 'Relatório publicado.' : 'Rascunho salvo.'); if (publicar) { irPara(`relatorios-${alunoId}-${segunda.replace(/-/g, '')}`); } };
+    aoEnviar(f, 'Salvando…', () => salvar(false)); confirmar($('#publicar'), 'Confirmar publicação', 'Publicando…', () => salvar(true));
+    $('#comparar').onchange = async () => { const novo = $('#comparar').value; rasc = colher(); try { const x = await api('personal.analisarSemana', { alunoId, segunda, comparar: novo }); if (v === visita) { r = x; comparar = novo; } } catch (e) { avisar(e.message); } if (v === visita) desenhar(); };
+  };
+  esperando(); r = await api('personal.analisarSemana', { alunoId, segunda, comparar });
+  if (v === visita) desenhar();
+}
+
+// ---------- avaliações ----------
+/** Reduz a foto e a regrava em JPEG, o que também remove a localização GPS do arquivo. */
+async function prepararFoto(arquivo) {
+  const url = URL.createObjectURL(arquivo);
+  try {
+    const img = new Image(); img.src = url; await img.decode();
+    const f = Math.min(1, 1280 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+    c.width = Math.round(img.naturalWidth * f); c.height = Math.round(img.naturalHeight * f);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', 0.82).split(',')[1];
+  } catch { throw new Error(`Não foi possível abrir ${arquivo.name}. Use uma foto JPEG ou PNG.`); } finally { URL.revokeObjectURL(url); }
+}
+function telaAvaliar() {
+  pintar(html`${escolher('Avaliações físicas', 'avaliacoes')}<p class="suave">O aluno vê as próprias avaliações e fotos na área dele.</p>
+    <div class="grade"><form class="cartao" id="tecnico"><h2>Nova avaliação</h2><label>Data<input type="date" name="data" required max="${ficha.hoje}" value="${ficha.hoje}"></label><div class="dois">${MEDIDAS.map(([k, n, u]) => html`<label>${n} (${u})<input name="${k}" inputmode="decimal" autocomplete="off"></label>`)}</div><label>Observações<textarea name="texto" maxlength="5000"></textarea></label><label>Fotos (até 6)<input type="file" name="fotos" accept="image/*" multiple></label><button type="submit" class="forte">Lançar avaliação</button></form>
+    <div style="display:grid;gap:16px">${listaAvaliacoes(ficha.avaliacoes, true)}</div></div>`);
+  const f = $('#tecnico'), alunoId = ficha.id, deNovo = () => irPara(`avaliacoes-${alunoId}`);
+  aoEnviar(f, 'Enviando…', async () => {
+    const bio = {}, arquivos = [...f.fotos.files], fotos = [];
+    MEDIDAS.forEach(([k]) => { if (f[k].value.trim()) bio[k] = lerNumero(f[k].value); });
+    if (arquivos.length > 6) throw new Error('Escolha até 6 fotos.');
+    for (const a of arquivos) fotos.push(await prepararFoto(a));
+    ficha = await api('personal.lancarAvaliacao', { alunoId, data: f.data.value, texto: f.texto.value, bio, fotos }); painel = null; avisar('Avaliação lançada.'); deNovo();
+  });
+  ligarFotos(ficha.avaliacoes, 'personal.foto', { alunoId });
+  $$('[data-apagar]').forEach((b) => confirmar(b, 'Confirmar exclusão', 'Excluindo…', async () => { ficha = await api('personal.apagarAvaliacao', { alunoId, id: b.dataset.apagar }); painel = null; deNovo(); }));
+}
+
+// ---------- peso e metas ----------
+function telaMetas() {
+  const l = ficha.pesos, p = ficha.perfil, m = calcularMetas(p, l.at(-1)?.peso, ficha.hoje), alunoId = ficha.id;
+  pintar(html`${escolher('Peso e metas', 'metas')}<div class="grade"><section class="cartao"><h2>Peso</h2>${l.length ? html`<div class="dois"><div class="num"><b>${num(l.at(-1).peso)} kg</b><span>Último registro, ${diaMes(l.at(-1).em)}</span></div>${l.length > 1 && html`<div class="num"><b>${sinal(l.at(-1).peso - l[0].peso)} kg</b><span>Desde ${diaMes(l[0].em)}</span></div>`}</div>${graficoLinha(l.slice(-12).map((x) => ({ rotulo: diaMes(x.em), valor: x.peso })), 'kg')}` : html`<p class="suave">O aluno ainda não registrou o peso.</p>`}</section>
+    <section class="cartao"><h2>Metas nutricionais</h2>${m.proteina ? html`<p>Objetivo: <b>${OBJETIVO[p.objetivo]}</b>. ${m.ajustada ? 'Metas ajustadas por você.' : 'Metas automáticas.'}</p><div class="dois"><div class="num"><b>${m.proteina} g</b><span>Proteína por dia</span></div><div class="num"><b>${m.carbo} g</b><span>Carboidrato por dia</span></div></div>
+      <form id="metas"><div class="dois"><label>Proteína (g por kg)<input name="proteina" inputmode="decimal" required value="${num(m.gp)}"></label><label>Carboidrato (g por kg)<input name="carbo" inputmode="decimal" required value="${num(m.gc)}"></label></div><div class="linha"><button type="submit" class="forte">Salvar ajuste</button>${m.ajustada && html`<button type="button" id="auto">Voltar ao automático</button>`}</div></form><p class="suave">Referência geral. A prescrição de dieta cabe ao nutricionista.</p>` : html`<p>${m.bloqueio || (m.falta === 'peso' ? 'O aluno ainda não registrou o peso.' : 'O aluno ainda não preencheu os dados na aba Dieta.')}</p>`}</section></div>`);
+  const f = $('#metas'); if (!f) return;
+  const salvar = async (proteina, carbo) => { ficha = await api('personal.salvarMetas', { alunoId, proteina, carbo }); avisar('Metas salvas.'); irPara(`metas-${alunoId}`); };
+  aoEnviar(f, 'Salvando…', () => salvar(lerNumero(f.proteina.value), lerNumero(f.carbo.value)));
+  if ($('#auto')) $('#auto').onclick = () => comBotao($('#auto'), 'Salvando…', () => salvar(null, null));
+}
+
+// ---------- frases ----------
+async function telaFrases() {
+  esperando();
+  const v = visita; let r = await api('personal.frases');
+  if (v !== visita) return;
+  const desenhar = () => {
+    pintar(html`<h1>Frases do dia</h1><div class="grade"><section class="cartao"><h3>Hoje seus alunos veem</h3><p class="frase">${r.hoje.frase}</p><p class="suave">${r.hoje.autor}</p></section>
+      <form class="cartao" id="frase"><h2>Nova frase</h2><label>Frase<textarea name="frase" required maxlength="220"></textarea></label><label>Autor<input name="autor" required maxlength="60"></label><button type="submit" class="forte">Adicionar frase</button><p class="suave">Use frases suas ou com autoria confirmada.</p></form></div>
+      ${r.frases.length ? html`<ul class="lista">${r.frases.map((f) => html`<li><p><b>${f.frase}</b></p><div class="linha entre"><span class="suave">${f.autor}${!f.ativa && ', pausada'}</span><button class="leve" data-pausar="${f.id}">${f.ativa ? 'Pausar' : 'Reativar'}</button><button class="leve perigo" data-apagar="${f.id}">Excluir</button></div></li>`)}</ul>` : html`<p class="suave">Enquanto você não cadastrar frases, o app usa as do próprio ROX TRAINING.</p>`}`);
+    const f = $('#frase'); aoEnviar(f, 'Adicionando…', async () => { r = await api('personal.salvarFrase', { frase: f.frase.value, autor: f.autor.value }); desenhar(); });
+    $$('[data-pausar]').forEach((b) => { b.onclick = () => comBotao(b, 'Salvando…', async () => { const x = r.frases.find((y) => y.id === b.dataset.pausar); r = await api('personal.salvarFrase', { ...x, ativa: !x.ativa }); desenhar(); }); });
+    $$('[data-apagar]').forEach((b) => confirmar(b, 'Confirmar exclusão', 'Excluindo…', async () => { r = await api('personal.apagarFrase', { id: b.dataset.apagar }); desenhar(); }));
+  };
+  desenhar();
+}
+</script>
+<script>
+let dados = null, lidoEm = 0, foco = null, encerrou = false, cardios = [], resumo = null, receitaAtual = null;
+
+// ---------- fila de séries ----------
+// O aluno avança na hora; a série fica guardada no aparelho até o servidor confirmar.
+// Reenviar é seguro: no servidor, a mesma série é corrigida, nunca duplicada.
+const fila = {
+  itens: [], enviando: null, erro: false,
+  chave() { return 'fila:' + estado.usuario.id; },
+  carregar() { this.itens = guardado.ler(this.chave()) || []; },
+  por(item) { this.itens.push(item); guardado.gravar(this.chave(), this.itens); this.enviar(); },
+  enviar() { return this.enviando ||= this.rodar().finally(() => { this.enviando = null; this.mostrar(); }); },
+  async rodar() {
+    this.erro = false;
+    while (this.itens.length && estado.usuario) {
+      this.mostrar();
+      const chave = this.chave();
+      try { await api('aluno.registrarSerie', this.itens[0]); } catch (e) {
+        if (['rede', 'ocupado', 'interno', 'sessao'].includes(e.codigo)) { this.erro = true; return; } // fica guardada para nova tentativa
+        this.itens = []; guardado.gravar(chave, null); // recusada de vez: volta ao que o servidor tem
+        avisar(e.message); dados = null; foco = null; setTimeout(navegar); return;
+      }
+      this.itens.shift(); guardado.gravar(chave, this.itens.length ? this.itens : null);
+    }
+  },
+  mostrar() {
+    const s = $('#fila'); if (!s) return;
+    s.textContent = !this.itens.length ? 'Tudo salvo.' : this.erro ? `Sem conexão. ${plural(this.itens.length, 'série guardada', 'séries guardadas')} neste aparelho.` : 'Salvando…';
+  },
+};
+setInterval(() => { if (estado.usuario?.papel === 'aluno' && fila.itens.length) fila.enviar(); }, 8000);
+addEventListener('online', () => { if (fila.itens.length) fila.enviar(); });
+
+
+async function carregarTudo() {
+  await fila.enviar();
+  if (fila.itens.length) throw new ErroApi('rede', `${plural(fila.itens.length, 'série ainda não foi enviada', 'séries ainda não foram enviadas')}. Elas estão guardadas neste aparelho. Verifique a internet e tente de novo.`);
+  const v = visita, r = await api('aluno.tudo');
+  if (v !== visita) return false;
+  dados = r; lidoEm = Date.now(); foco = null; encerrou = false;
+  return true;
+}
+async function rotaAluno(tela, id, extra) {
+  if (!dados || (tela === 'inicio' && Date.now() - lidoEm > 3e5)) { esperando(); if (!await carregarTudo()) return; }
+  ({ treinos: telaTreinos, treino: telaTreino, resumo: telaResumo, peso: telaPeso, dieta: telaDieta, perfil: telaPerfil, evolucao: telaEvolucao, relatorio: telaRelatorio,
+    progressao: () => pintar(telaProgressao(dados.progressao, html`<h1>Progressão de cargas</h1>`, id, 'progressao')), avaliacoes: telaAvaliacoes, conta: () => telaConta(html`<h1>Conta</h1>`) }[tela] || telaInicio)(id, extra);
+}
+const pesoAtual = () => dados.pesos.at(-1)?.peso;
+const metasAtuais = () => calcularMetas(dados.perfil, pesoAtual(), dados.hoje);
+
+// ---------- início e treinos ----------
+function cartaoHoje() {
+  const t = dados.treino, hoje = dados.dias[dados.diaSemana - 1], nome = DIAS[dados.diaSemana].toLowerCase();
+  return html`<div class="cartao ${t?.concluido || (!t && !hoje.exercicios.length) ? '' : 'forte'}">${t?.concluido ? html`<h2>${t.nome} concluído</h2><p>Bom descanso até o próximo treino.</p>`
+    : t ? html`<h2>${t.nome}</h2><p>Treino em andamento.</p><button class="grande" id="ir">Continuar treino</button>`
+    : hoje.exercicios.length ? html`<h2>${hoje.nome}</h2><p>${plural(hoje.exercicios.length, 'exercício', 'exercícios')} para hoje, ${nome}.</p><button class="grande" id="ir">Iniciar treino</button>`
+    : html`<h2>Hoje é descanso</h2><p>Não há treino programado para ${nome}.</p>`}</div>`;
+}
+function ligarHoje() {
+  const ir = $('#ir');
+  if (ir) ir.onclick = () => comBotao(ir, 'Abrindo…', async () => { if (!dados.treino) dados.treino = await api('aluno.iniciar'); cardios = guardado.ler('cardio:' + dados.treino.id) || []; irPara('treino'); });
+}
+function telaInicio() {
+  const d = dados, previstos = d.dias.filter((x) => x.exercicios.length).length, m = metasAtuais(), novo = d.semanais.find((r) => r.status === 'publicado'), c = d.comentarios[0];
+  pintar(html`<h1>Olá, ${estado.usuario.nome.split(' ')[0]}</h1>${novo && html`<a class="botao" href="#relatorio-${novo.id}">Novo relatório do seu personal: ver evolução</a>`}${cartaoHoje()}
+    <div class="cartao"><h2>Sua semana</h2><div class="tres"><div class="num"><b>${d.concluidos}${previstos > 0 && ` de ${previstos}`}</b><span>Treinos feitos</span></div><div class="num"><b>${pesoAtual() ? num(pesoAtual()) : '–'}</b><span>Peso (kg)</span></div><div class="num"><b>${m.proteina ? m.proteina + ' g' : '–'}</b><span>Proteína por dia</span></div></div>${previstos > 0 && html`<div class="medidor"><i style="width:${Math.min(100, d.concluidos / previstos * 100)}%"></i></div>`}${d.ultimo && html`<p class="suave">Último treino: ${d.ultimo.nome}, ${data(d.ultimo.data)}, ${num(d.ultimo.volume)} kg no total.</p>`}</div>
+    <section class="cartao"><h3>Frase do dia</h3><p class="frase">${d.frase.frase}</p><p class="suave">${d.frase.autor}</p><div class="linha"><button data-arte="1920">Para Stories</button><button data-arte="1080">Para o feed</button></div><div id="arte"></div></section>
+    ${c && html`<section class="cartao"><h3>Comentário do personal</h3><p class="texto">${c.texto}</p><span class="suave">${data(c.em)}</span></section>`}`);
+  ligarHoje();
+  $$('[data-arte]').forEach((b) => { b.onclick = () => comBotao(b, 'Criando…', async () => mostrarArte($('#arte'), await arteFrase(d.frase, +b.dataset.arte), 'rox-frase-do-dia.png')); });
+}
+function telaTreinos() {
+  pintar(html`<h1>Treinos</h1>${cartaoHoje()}<section><h2>Minha programação</h2><ul class="lista">${dados.dias.map((d) => { const cab = html`<span class="dia ${d.dia === dados.diaSemana ? 'hoje' : ''}"><i>${DIAS[d.dia].slice(0, 3)}</i><span><b>${d.exercicios.length ? d.nome : 'Descanso'}</b>${d.exercicios.length > 0 && html`<br><span class="suave">${plural(d.exercicios.length, 'exercício', 'exercícios')}</span>`}</span></span>`;
+    return html`<li>${d.exercicios.length ? html`<details><summary>${cab}</summary><table><tbody>${d.exercicios.map((e) => html`<tr><td>${e.nome}</td><td class="n">${e.series} x ${e.reps}</td><td class="n">${kg(e.carga)}</td></tr>`)}</tbody></table></details>` : cab}</li>`; })}</ul></section>`);
+  ligarHoje();
+}
+
+function telaTreino() {
+  const t = dados.treino;
+  if (!t || t.concluido) return irPara('treinos');
+  const pendente = t.exercicios.findIndex((e) => e.feitas.length < e.series);
+  if (!foco && (pendente < 0 || encerrou)) return telaCardio(t);
+  const i = foco ? foco.ex : pendente, e = t.exercicios[i], n = foco ? foco.n : e.feitas.length + 1, corrigindo = n <= e.feitas.length, ant = e.anterior[n - 1];
+  const base = e.feitas[n - 1] || e.feitas.at(-1) || e, rpe = e.feitas[n - 1]?.rpe; // parte da série anterior; na primeira, do previsto
+  pintar(html`<div><p class="suave">Exercício ${i + 1} de ${t.exercicios.length}</p><h1>${e.nome}</h1><p>Previsto: ${e.series} x ${e.reps}, ${kg(e.carga)}</p></div>
+    <div class="series" aria-label="Séries">${Array.from({ length: e.series }, (_, k) => { const feita = k < e.feitas.length; return html`<button class="${feita ? 'feita' : ''} ${k + 1 === n ? 'atual' : ''}" ${feita ? '' : 'disabled'} data-serie="${k + 1}" aria-label="Série ${k + 1}, ${feita ? 'registrada, tocar para corrigir' : 'não registrada'}">${k + 1}</button>`; })}</div>
+    <form id="serie"><div><h2>${corrigindo ? 'Corrigir série' : 'Série'} ${n} de ${e.series}</h2><p class="suave">${ant ? html`Na última vez: <b>${kg(ant.carga)} x ${ant.reps}</b>` : 'Primeiro registro desta série.'}${e.recorde > 0 && `. Recorde: ${kg(e.recorde)}`}</p></div>
+      ${[['carga', 'Carga usada (kg)', 2.5, 'decimal'], ['reps', 'Repetições feitas', 1, 'numeric']].map(([k, rot, passo, modo]) => html`<div><label for="${k}">${rot}</label><div class="ajuste"><button type="button" data-k="${k}" data-v="${-passo}" aria-label="Diminuir ${rot.toLowerCase()}">−</button><input id="${k}" inputmode="${modo}" autocomplete="off" value="${String(base[k]).replace('.', ',')}"><button type="button" data-k="${k}" data-v="${passo}" aria-label="Aumentar ${rot.toLowerCase()}">+</button></div></div>`)}
+      ${n === e.series && html`<fieldset class="opcoes rpe"><legend>Esforço nesta série (opcional; 10 é o máximo)</legend>${[6, 7, 8, 9, 10].map((v) => html`<label><input type="radio" name="rpe" value="${v}" ${v === rpe ? 'checked' : ''}><span>${v}</span></label>`)}</fieldset>`}
+      <button type="submit" class="forte grande">${corrigindo ? 'Salvar correção' : `Registrar série ${n}`}</button>${foco && html`<button type="button" class="leve" id="voltar">Voltar sem corrigir</button>`}</form>
+    <p class="suave" id="fila" role="status"></p>${resumoExercicios(t)}
+    <div class="linha entre"><a href="#treinos">Pausar e voltar ao menu</a>${!foco && html`<button class="leve perigo" id="encerrar">Encerrar antes do fim</button>`}</div>`);
+  fila.mostrar(); ligarResumo();
+  $$('[data-k]').forEach((b) => { b.onclick = () => { const c = $('#' + b.dataset.k); c.value = String(Math.max(0, (lerNumero(c.value) || 0) + Number(b.dataset.v))).replace('.', ','); }; });
+  $$('[data-serie]').forEach((b) => { b.onclick = () => { foco = { ex: i, n: +b.dataset.serie }; telaTreino(); }; });
+  if (foco) $('#voltar').onclick = () => { foco = null; telaTreino(); };
+  else confirmar($('#encerrar'), 'Confirmar: ir para o cardio', '…', async () => { encerrou = true; telaTreino(); scrollTo(0, 0); });
+  $('#serie').onsubmit = (ev) => {
+    ev.preventDefault();
+    const reps = lerNumero($('#reps').value), carga = lerNumero($('#carga').value), marcado = $('[name=rpe]:checked');
+    if (!Number.isInteger(reps) || reps > 500) return avisar('Repetições: informe um número inteiro.');
+    if (!(carga <= 1000)) return avisar('Carga: informe um número de 0 a 1000.');
+    const s = { numero: n, reps, carga, rpe: marcado ? +marcado.value : null };
+    if (!corrigindo && reps > 0 && e.recorde > 0 && carga > Math.max(e.recorde, ...e.feitas.map((x) => x.carga))) avisar(`Recorde no ${e.nome}: ${kg(carga)}.`);
+    e.feitas[n - 1] = s; fila.por({ treinoId: t.id, exercicio: i, ...s });
+    foco = null; telaTreino(); scrollTo(0, 0);
+  };
+}
+const resumoExercicios = (t) => html`<section><h2>${t.nome}</h2><ul class="lista">${t.exercicios.map((e, i) => html`<li class="linha entre"><span>${e.nome}<br><span class="suave">${e.feitas.length} de ${e.series} séries</span></span>${e.feitas.length > 0 && html`<button class="leve" data-rever="${i}">Corrigir</button>`}</li>`)}</ul></section>`;
+function ligarResumo() { $$('[data-rever]').forEach((b) => { b.onclick = () => { foco = { ex: +b.dataset.rever, n: 1 }; telaTreino(); scrollTo(0, 0); }; }); }
+
+function telaCardio(t) {
+  const guardar = () => guardado.gravar('cardio:' + t.id, cardios.length ? cardios : null);
+  const faltam = t.exercicios.some((e) => e.feitas.length < e.series);
+  pintar(html`<div><h1>Fez cardio hoje?</h1><p class="suave">Adicione cada atividade, ou conclua direto se não fez.</p></div>
+    ${cardios.length > 0 && html`<ul class="lista">${cardios.map((c, i) => html`<li class="linha entre"><span><b>${c.tipo}</b><br><span class="suave">${c.minutos} min, ${INTENSIDADE[c.intensidade].toLowerCase()}</span></span><button class="leve perigo" data-tira="${i}">Remover</button></li>`)}</ul>`}
+    <form class="cartao" id="cardio"><label>Atividade<select name="tipo">${['Bicicleta', 'Esteira', 'Elíptico', 'Escada', 'Remo', 'Corrida', 'Caminhada', 'Outra'].map((x) => html`<option>${x}</option>`)}</select></label><label id="outra" hidden>Qual atividade?<input name="qual" maxlength="40"></label>
+      <label>Duração (minutos)<input name="minutos" inputmode="numeric" autocomplete="off"></label>
+      <fieldset class="opcoes"><legend>Intensidade</legend>${Object.entries(INTENSIDADE).map(([k, n], i) => html`<label><input type="radio" name="intensidade" value="${k}" ${i ? '' : 'checked'}><span>${n}</span></label>`)}</fieldset><button type="submit">Adicionar cardio</button></form>
+    <button class="forte grande" id="concluir">Concluir treino</button><p class="suave" id="fila" role="status"></p>
+    ${faltam && html`<button class="leve" id="retomar">Voltar às séries que faltam</button>`}${resumoExercicios(t)}`);
+  fila.mostrar(); ligarResumo();
+  const f = $('#cardio');
+  f.tipo.onchange = () => { $('#outra').hidden = f.tipo.value !== 'Outra'; };
+  const adicionar = () => {
+    const minutos = lerNumero(f.minutos.value), tipo = f.tipo.value === 'Outra' ? f.qual.value.trim() : f.tipo.value;
+    if (!tipo) throw new Error('Escreva qual foi a atividade.');
+    if (!Number.isInteger(minutos) || minutos < 1 || minutos > 600) throw new Error('Duração: informe os minutos, de 1 a 600.');
+    if (cardios.length >= 10) throw new Error('São aceitas até 10 atividades por treino.');
+    cardios.push({ tipo, minutos, intensidade: f.intensidade.value }); guardar();
+  };
+  f.onsubmit = (ev) => { ev.preventDefault(); try { adicionar(); telaCardio(t); } catch (e) { avisar(e.message); } };
+  $$('[data-tira]').forEach((b) => { b.onclick = () => { cardios.splice(b.dataset.tira, 1); guardar(); telaCardio(t); }; });
+  if (faltam) $('#retomar').onclick = () => { encerrou = false; telaTreino(); scrollTo(0, 0); };
+  const c = $('#concluir');
+  c.onclick = () => comBotao(c, 'Concluindo…', async () => {
+    if (f.minutos.value.trim()) { adicionar(); f.reset(); } // preencheu e esqueceu de tocar em "Adicionar"
+    await fila.enviar();
+    if (fila.itens.length) throw new Error('Há séries ainda não enviadas. Verifique a internet e conclua de novo.');
+    if (!dados) return;
+    const r = await api('aluno.concluir', { treinoId: t.id, cardio: cardios });
+    cardios = []; guardar(); await carregarTudo(); resumo = r.resumo; irPara('resumo');
+  });
+}
+
+function telaResumo() {
+  if (!resumo) return irPara('treinos');
+  const avancos = resumo.filter((e) => e.recorde || SITUACAO[e.situacao][1] === 'sobe').length, sug = resumo.filter((e) => e.sugestao);
+  pintar(html`<div><h1>Treino concluído</h1><p>${avancos ? `Você avançou em ${plural(avancos, 'exercício', 'exercícios')}.` : 'Treino registrado. A próxima comparação parte daqui.'}</p></div>
+    <ul class="lista">${resumo.map((e) => html`<li><h3>${e.nome}</h3><p>${seloSituacao(e)}</p><p class="suave">Hoje: ${sessaoTexto(e.atual)}<br>Antes: ${sessaoTexto(e.anterior)}</p></li>`)}</ul>
+    ${sug.length > 0 && html`<section class="cartao"><h2>Converse com seu personal</h2><p>Você cumpriu tudo nas duas últimas vezes. Se a execução estiver boa, ele pode subir a carga:</p>${sug.map((e) => html`<p>${e.nome}: de ${num(e.sugestao.de)} para <b>${num(e.sugestao.para)} kg</b></p>`)}</section>`}<a class="botao forte" href="#inicio">Voltar ao início</a>`);
+}
+
+// ---------- peso ----------
+function telaPeso(corrige) {
+  const l = dados.pesos, p = l.find((x) => x.id === corrige), dif = l.length > 1 ? l.at(-1).peso - l[0].peso : null;
+  pintar(html`<h1>Meu peso</h1>${l.length > 0 && html`<div class="cartao"><div class="dois"><div class="num"><b>${num(l.at(-1).peso)} kg</b><span>Último registro, ${diaMes(l.at(-1).em)}</span></div>${dif !== null && html`<div class="num"><b>${sinal(dif)} kg</b><span>Desde ${diaMes(l[0].em)}</span></div>`}</div>${graficoLinha(l.slice(-12).map((x) => ({ rotulo: diaMes(x.em), valor: x.peso })), 'kg')}</div>`}
+    <form class="cartao" id="peso"><h2>${p ? `Corrigir registro de ${diaMes(p.em)}` : 'Registrar peso'}</h2><label>Peso (kg)<input name="peso" inputmode="decimal" required autocomplete="off" value="${p ? num(p.peso) : ''}"></label><button type="submit" class="forte">${p ? 'Salvar correção' : 'Registrar peso'}</button>${p ? html`<a href="#peso">Voltar sem corrigir</a>` : html`<p class="suave">A data e a hora são gravadas sozinhas. Seu personal vê estes registros.</p>`}</form>
+    ${l.length > 0 && html`<section><h2>Histórico</h2><ul class="lista">${[...l].reverse().map((x) => html`<li class="linha entre"><span><b>${num(x.peso)} kg</b><br><span class="suave">${new Date(x.em).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}</span></span><a href="#peso-${x.id}">Corrigir</a></li>`)}</ul></section>`}`);
+  const f = $('#peso');
+  aoEnviar(f, 'Salvando…', async () => { dados.pesos = (await api('aluno.registrarPeso', { peso: lerNumero(f.peso.value), corrige: p?.id })).pesos; avisar('Peso salvo.'); irPara('peso'); });
+}
+
+// ---------- dieta ----------
+const AVISO_DIETA = html`<p class="suave">São estimativas gerais, não uma dieta. Gorduras, fibras e o total de energia também contam. Para um plano seu, procure um nutricionista.</p>`;
+function telaDieta(aba = 'metas') {
+  const abas = [['metas', 'Metas'], ['alimentos', 'Alimentos'], ['criar', 'Receitas'], ['receitas', 'Salvas']];
+  const [corpo, ligar] = ({ metas: abaMetas, alimentos: abaAlimentos, criar: abaCriar, receitas: abaReceitas }[aba] || abaMetas)();
+  pintar(html`<h1>Dieta</h1><nav class="abas">${abas.map(([k, n]) => html`<a href="#dieta-${k}" ${k === aba ? html`aria-current="page"` : ''}>${n}</a>`)}</nav>${corpo}`); ligar?.();
+}
+const radios = (nome, opcoes, valor, legenda) => html`<fieldset class="opcoes"><legend>${legenda}</legend>${Object.entries(opcoes).map(([k, n]) => html`<label><input type="radio" name="${nome}" value="${k}" required ${k === valor ? 'checked' : ''}><span>${n}</span></label>`)}</fieldset>`;
+function abaMetas() {
+  const p = dados.perfil || {}, m = metasAtuais();
+  return [html`${m.proteina ? html`<div class="cartao"><h2>${OBJETIVO[p.objetivo]}</h2><div class="dois"><div class="num"><b>${m.proteina} g</b><span>Proteína por dia (${num(m.gp)} g por kg)</span></div><div class="num"><b>${m.carbo} g</b><span>Carboidrato por dia (${num(m.gc)} g por kg)</span></div></div><p class="suave">Gasto diário estimado: ${num(m.gasto)} kcal. ${m.ajustada ? 'Metas ajustadas pelo seu personal.' : 'Metas automáticas. Seu personal pode ajustar.'}</p></div>`
+    : html`<div class="cartao"><p>${m.bloqueio || (m.falta === 'peso' ? html`Falta seu peso. <a href="#peso">Registrar peso</a>` : 'Preencha os dados abaixo para ver suas metas.')}</p></div>`}${AVISO_DIETA}
+    <form class="cartao" id="perfil"><h2>Meus dados</h2>${radios('objetivo', OBJETIVO, p.objetivo, 'Objetivo')}${radios('atividade', ATIVIDADE, p.atividade, 'Atividade por semana')}${radios('sexo', { f: 'Feminino', m: 'Masculino' }, p.sexo, 'Sexo biológico (entra na conta do gasto)')}<div class="dois"><label>Altura (cm)<input name="altura" inputmode="numeric" required value="${p.altura}"></label><label>Nascimento<input type="date" name="nascimento" required max="${dados.hoje}" value="${p.nascimento}"></label></div><button type="submit" class="forte">Salvar dados</button></form>`,
+  () => { const f = $('#perfil'); aoEnviar(f, 'Salvando…', async () => { dados.perfil = (await api('aluno.salvarPerfil', { objetivo: f.objetivo.value, atividade: f.atividade.value, sexo: f.sexo.value, altura: lerNumero(f.altura.value), nascimento: f.nascimento.value })).perfil; avisar('Dados salvos.'); telaDieta('metas'); scrollTo(0, 0); }); }];
+}
+function abaAlimentos() {
+  const escolha = (a) => html`<li class="linha entre"><label for="a-${a.id}" style="font-size:16px">${a.nome}</label><select id="a-${a.id}" data-alimento="${a.id}" style="width:176px">${[['', 'Sem marcar'], ['gosto', 'Gosto'], ['casa', 'Tenho em casa'], ['nao', 'Não como']].map(([v, n]) => html`<option value="${v}" ${(dados.alimentos[a.id] || '') === v ? 'selected' : ''}>${n}</option>`)}</select></li>`;
+  return [html`<p>Marque o que você gosta ou tem em casa. As receitas partem dessa lista, que só você vê.</p>
+    <form id="alimentos"><fieldset class="opcoes cartao"><legend hidden></legend><h2 style="width:100%">Alergias e restrições</h2>${Object.entries(RESTRICOES).map(([k, n]) => html`<label><input type="checkbox" name="restricao" value="${k}" ${dados.restricoes.includes(k) ? 'checked' : ''}><span>${n}</span></label>`)}<p class="suave" style="width:100%">As receitas não usam esses itens, mas o app não controla traços nem contaminação. Com alergia, confira sempre o rótulo.</p></fieldset>
+      ${Object.entries(GRUPOS).map(([g, n]) => html`<details><summary><h2>${n}</h2></summary><ul class="lista">${ALIMENTOS.filter((a) => a.grupo === g).map(escolha)}</ul></details>`)}
+      <details><summary><h2>De vez em quando</h2></summary><ul class="lista">${OCASIONAIS.map((a) => html`<li><label class="linha" style="font-size:16px;display:flex"><input type="checkbox" data-ocasional="${a.id}" style="width:24px;min-height:24px;accent-color:#b8f34a" ${dados.alimentos[a.id] ? 'checked' : ''}>${a.nome}</label><div data-dica="${a.id}" ${dados.alimentos[a.id] ? '' : 'hidden'}><p><span class="selo olho">Atenção</span></p><p class="suave">${a.motivo} Consumir com frequência pode dificultar ${dados.perfil?.objetivo === 'hipertrofia' ? 'o ganho de massa com qualidade' : 'o seu objetivo'}. Nada é proibido. Uma troca possível: ${a.troca[0].toLowerCase() + a.troca.slice(1)}</p><button type="button" class="leve" data-tirar="${a.id}">Tirar da minha lista</button></div></li>`)}</ul></details>
+      <button type="submit" class="forte grande">Salvar alimentos</button></form>`,
+  () => {
+    const marcar = (id, v) => { $(`[data-ocasional=${id}]`).checked = v; $(`[data-dica=${id}]`).hidden = !v; };
+    $$('[data-ocasional]').forEach((c) => { c.onchange = () => marcar(c.dataset.ocasional, c.checked); }); $$('[data-tirar]').forEach((b) => { b.onclick = () => marcar(b.dataset.tirar, false); });
+    aoEnviar($('#alimentos'), 'Salvando…', async () => {
+      const alimentos = {}; $$('[data-alimento]').forEach((s) => { if (s.value) alimentos[s.dataset.alimento] = s.value; }); $$('[data-ocasional]:checked').forEach((c) => { alimentos[c.dataset.ocasional] = 'gosto'; });
+      const restricoes = $$('[name=restricao]:checked').map((c) => c.value);
+      await api('aluno.salvarDieta', { alimentos, restricoes }); Object.assign(dados, { alimentos, restricoes }); receitaAtual = null; avisar('Alimentos salvos.'); irPara('dieta-criar');
+    });
+  }];
+}
+const cartaoReceita = (r, acao) => html`<section class="cartao"><div><span class="suave">${REFEICOES[r.refeicao][0]}</span><h2>${r.nome}</h2></div><p><span class="selo ${r.nivel === 'boa' ? 'sobe' : 'olho'}">${r.nivel === 'boa' ? 'Boa combinação' : 'Ajuste recomendado'}</span></p><p class="suave">${r.motivo}</p>
+  <table><tbody>${r.itens.map((i) => html`<tr><td>${i.nome}${i.sugestao && html` <span class="suave">(sugestão)</span>`}</td><td class="n">${i.qtd}</td></tr>`)}</tbody></table><details><summary><b>Como preparar</b></summary>${r.preparo.map((p) => html`<p class="suave">${p}</p>`)}</details>
+  <div class="tres"><div class="num"><b>${r.p} g</b><span>Proteína</span></div><div class="num"><b>${r.c} g</b><span>Carboidrato</span></div><div class="num"><b>${r.g} g</b><span>Gordura</span></div></div><p class="suave">Valores aproximados, para o alimento pronto.</p>${acao}</section>`;
+function abaCriar() {
+  const r = receitaAtual, marcados = ALIMENTOS.some((a) => ['gosto', 'casa'].includes(dados.alimentos[a.id])), m = metasAtuais();
+  return [html`${!marcados && html`<p>Sua lista está vazia, então tudo virá como sugestão. <a href="#dieta-alimentos">Marcar meus alimentos</a></p>`}<div class="dois">${Object.entries(REFEICOES).map(([k, [n]]) => html`<button data-ref="${k}" class="${r?.refeicao === k ? 'forte' : ''}">${n}</button>`)}</div>
+    ${r && cartaoReceita(r, html`<div class="linha"><button class="forte" id="guardar">Salvar receita</button><button id="outra-receita">Outra combinação</button></div>`)}${AVISO_DIETA}`,
+  () => {
+    const gerar = (k) => { receitaAtual = criarReceita(k, dados.alimentos, dados.restricoes, m.proteina ? m : null); if (!receitaAtual) avisar('Nenhum alimento cabe nas suas restrições para esta refeição.'); telaDieta('criar'); };
+    $$('[data-ref]').forEach((b) => { b.onclick = () => gerar(b.dataset.ref); });
+    if (r) { $('#outra-receita').onclick = () => gerar(r.refeicao); $('#guardar').onclick = () => comBotao($('#guardar'), 'Salvando…', async () => { const x = await api('aluno.salvarReceita', { receita: r }); dados.receitas.unshift({ ...r, id: x.id }); receitaAtual = null; avisar('Receita salva.'); irPara('dieta-receitas'); }); }
+  }];
+}
+function abaReceitas() {
+  return [dados.receitas.length ? dados.receitas.map((r) => cartaoReceita(r, html`<div><button class="leve perigo" data-apagar="${r.id}">Excluir receita</button></div>`)) : html`<p>As receitas que você salvar ficam aqui. <a href="#dieta-criar">Criar a primeira</a></p>`,
+    () => $$('[data-apagar]').forEach((b) => confirmar(b, 'Confirmar exclusão', 'Excluindo…', async () => { await api('aluno.apagarReceita', { id: b.dataset.apagar }); dados.receitas = dados.receitas.filter((r) => r.id !== b.dataset.apagar); telaDieta('receitas'); }))];
+}
+
+// ---------- perfil e evolução ----------
+function telaPerfil() {
+  pintar(html`<h1>${estado.usuario.nome}</h1><ul class="lista">${[['evolucao', 'Minha evolução', 'Relatórios semanais do personal'], ['progressao', 'Progressão de cargas', 'Histórico e recordes por exercício'], ['avaliacoes', 'Avaliações físicas', 'Bioimpedância e fotos'], ['dieta', 'Objetivo e meus dados', 'Altura, atividade e metas'], ['conta', 'Conta', 'Trocar senha e sair']].map(([k, n, t]) => html`<li><a class="item" href="#${k}"><span><b>${n}</b><br><span class="suave">${t}</span></span></a></li>`)}</ul>
+    ${dados.comentarios.length > 0 && html`<section><h2>Comentários do personal</h2><ul class="lista">${dados.comentarios.map((c) => html`<li><p class="texto">${c.texto}</p><span class="suave">${data(c.em)}</span></li>`)}</ul></section>`}`);
+}
+function telaEvolucao() {
+  pintar(html`<h1>Minha evolução</h1>${dados.semanais.length ? html`<ul class="lista">${dados.semanais.map((r) => html`<li><a class="item" href="#relatorio-${r.id}"><span><b>${semanaTexto(r.segunda)}</b><br><span class="suave">${r.retrato.concluidos} de ${r.retrato.previstos} treinos, ${plural(r.retrato.recordes, 'recorde', 'recordes')}</span></span>${r.status === 'publicado' ? html`<span class="selo sobe">Novo</span>` : r.retrato.variacaoVolume !== null && html`<span class="n">${sinal(r.retrato.variacaoVolume)}%</span>`}</a></li>`)}</ul>` : html`<p>Quando seu personal publicar o relatório da semana, ele aparece aqui.</p>`}`);
+}
+function telaRelatorio(id) {
+  const r = dados.semanais.find((x) => x.id === id);
+  if (!r) return irPara('evolucao');
+  pintar(html`<div><a href="#evolucao" class="suave">Minha evolução</a><h1>Semana de ${semanaTexto(r.segunda)}</h1></div><section class="cartao"><h2>Mensagem do seu personal</h2><p class="texto">${r.mensagem}</p>${r.proxima && html`<h3>Próxima semana</h3><p class="texto">${r.proxima}</p>`}</section>${corpoSemanal(r.retrato, r.notas)}<button id="imagem">Criar imagem para compartilhar</button><div id="arte"></div>`);
+  $('#imagem').onclick = () => comBotao($('#imagem'), 'Criando…', async () => mostrarArte($('#arte'), await arteSemana(r.retrato, r.mensagem), 'rox-minha-semana.png'));
+  if (r.status === 'publicado') api('aluno.verSemanal', { id }).then(() => { r.status = 'visualizado'; }, () => {});
+}
+function telaAvaliacoes() {
+  pintar(html`<h1>Avaliações físicas</h1>${dados.avaliacoes.length ? listaAvaliacoes(dados.avaliacoes) : html`<p>As avaliações lançadas pelo seu personal aparecem aqui.</p>`}`); ligarFotos(dados.avaliacoes, 'aluno.foto', {});
+}
+</script>
+<script>
+let visita = 0; // muda a cada navegação: resposta atrasada de outra tela é ignorada
+function limparTelas() { ficha = painel = acesso = dados = foco = resumo = null; alunoAtual = null; encerrou = false; cardios = []; receitaAtual = null; }
+function sair() {
+  if (estado.usuario.papel === 'aluno' && fila.itens.length) return avisar('Espere salvar as séries antes de sair.');
+  encerrarSessao();
+}
+function telaEntrar() {
+  pintar(html`<div><p class="marca gigante">${logoRox}<svg class="sub" viewBox="0 0 1612 170" aria-label="TRAINING"><text x="0" y="158" font-size="205" font-weight="700" textLength="1612">TRAINING</text></svg></p></div><p class="suave">Treinar. Registrar. Evoluir.</p><form id="entrar"><label>Login<input name="login" required autocomplete="username" autocapitalize="none" spellcheck="false"></label><label>Senha<input name="senha" type="password" required autocomplete="current-password"></label><button type="submit" class="forte grande">Entrar</button></form><p class="suave">Aluno: use o login e a senha que seu personal enviou.</p>`);
+  const f = $('#entrar');
+  aoEnviar(f, 'Entrando…', async () => { const u = await api('entrar', { login: f.login.value, senha: f.senha.value }); guardado.gravar('sessao', u); iniciarSessao(u); irPara(u.papel === 'personal' ? 'painel' : 'inicio'); });
+}
+function iniciarSessao(u) { estado.usuario = u; estado.token = u.token; if (u.papel === 'aluno') fila.carregar(); }
+/** As rotas daqui só escolhem a tela. Quem protege os dados é o servidor. */
+async function navegar() {
+  const v = ++visita;
+  scrollTo(0, 0);
+  if (!estado.usuario) return telaEntrar();
+  const partes = location.hash.slice(1).split('-');
+  try { await (estado.usuario.papel === 'aluno' ? rotaAluno(...partes) : rotaPersonal(...partes)); } catch (e) { if (!(e instanceof ErroApi)) console.error(e); if (v === visita) falhou(e); }
+}
+addEventListener('hashchange', navegar);
+if (!API_URL && !window.SERVIDOR_LOCAL) {
+  pintar(html`<h1>Falta ligar o servidor</h1><p>Cole o endereço do Apps Script no arquivo config.js. O passo a passo está no README.md.</p>`);
+} else {
+  const salva = guardado.ler('sessao');
+  if (salva?.token) iniciarSessao(salva);
+  navegar();
+}
+</script>
+</body>
+</html>
