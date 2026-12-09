@@ -42,6 +42,7 @@ summary{cursor:pointer;min-height:44px;display:flex;justify-content:space-betwee
 #app{min-height:100vh;display:flex;flex-direction:column}#app>main{flex:1}
 .lateral{background:var(--barra);padding:14px 16px;border-bottom:1px solid var(--linha)}.lateral nav{display:grid;gap:2px;padding-top:10px}.lateral nav a,.lateral nav button{display:block;text-align:left;padding:12px 14px;border-radius:12px;color:var(--tinta);text-decoration:none;font-size:15px;font-weight:500;background:none;border:0}.lateral nav a[aria-current]{background:var(--ativo);color:var(--verde);font-weight:700}.painel>main{max-width:1080px}.grade{display:grid;gap:16px}.quatro{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media(min-width:900px){.painel{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh;flex:1}.lateral{border:0;border-right:1px solid var(--linha);padding:26px 14px}.lateral summary::after{display:none}.lateral summary{pointer-events:none}.painel>main{padding:34px 36px 60px;margin:0 auto}.quatro{grid-template-columns:repeat(4,1fr)}.grade{grid-template-columns:1fr 1fr;align-items:start}}
+.com-mini{display:flex;align-items:center;gap:12px}.mini{width:48px;height:48px;object-fit:cover;object-position:right;border-radius:8px;flex:none;background:#dcefff}td .com-mini{min-height:48px}td:has(.mini)~td{vertical-align:middle}.como summary{min-height:36px;color:var(--verde);font-weight:600;font-size:15px}.como img{display:block;max-width:100%;max-height:170px;border-radius:12px;margin:auto}
 #aviso{position:fixed;left:16px;right:16px;top:16px;max-width:480px;margin:auto;background:var(--tinta);color:#101211;font-weight:500;padding:12px 16px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .15s;z-index:5}#aviso.ver{opacity:1}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -51,6 +52,7 @@ summary{cursor:pointer;min-height:44px;display:flex;justify-content:space-betwee
 <div id="demo"><span>Demonstração com dados fictícios. Nada fica salvo.</span><button data-login="personal">Ver como personal</button><button data-login="aluno">Ver como aluno</button></div>
 <div id="app"><p class="carregando">Carregando…</p></div>
 <div id="aviso" role="status" aria-live="polite"></div>
+<script>window.PASTA_IMG = '../img/';</script>
 <script>
 /**
  * NÚCLEO: regras, permissões e relatório. Não conhece Planilhas nem Drive.
@@ -678,8 +680,8 @@ function ambienteMemoria(tabelas, opcoes) {
 if (typeof module !== 'undefined') module.exports = { ambienteMemoria };
 </script>
 <script>
-// Cole aqui o endereço do Apps Script (termina em /exec). Ver README.md, passo 5.
-const API_URL = '';
+// Endereço do Apps Script (termina em /exec). Ver README.md, passo 5.
+const API_URL = 'https://script.google.com/macros/s/AKfycbymmtopmWMGrvpWP6UWyMHmUt6A2_sKqtENwNGqaKTwXdObtdq8yt16ZsBsCEplAA4z5Q/exec';
 </script>
 <script>
 // Dados fictícios da demonstração. Senhas fixas só aqui.
@@ -692,9 +694,9 @@ const API_URL = '';
   };
   const p = pessoa('personal', 'Carla Mendes', 'personal'), ana = pessoa('aluno', 'Ana Souza', 'aluno', p); pessoa('aluno', 'Bruno Lima', 'bruno', p);
   const fichas = [
-    ['Peito e tríceps', [['Supino reto', 3, 10, 30], ['Crucifixo inclinado', 3, 12, 10], ['Tríceps na polia', 3, 12, 20]]],
-    ['Costas e bíceps', [['Puxada frontal', 3, 10, 40], ['Remada baixa', 3, 10, 35], ['Rosca direta', 3, 12, 15]]],
-    ['Pernas', [['Agachamento livre', 4, 8, 50], ['Leg press', 3, 12, 120], ['Panturrilha em pé', 3, 15, 40]]],
+    ['Peito + Tríceps', [['Supino reto com barra', 3, 10, 30], ['Crucifixo inclinado', 3, 12, 10], ['Tríceps corda', 3, 12, 20]]],
+    ['Costas + Bíceps', [['Puxada frontal aberta', 3, 10, 40], ['Remada baixa', 3, 10, 35], ['Rosca direta com barra', 3, 12, 15]]],
+    ['Quadríceps + Panturrilhas', [['Agachamento', 4, 8, 50], ['Leg press', 3, 12, 120], ['Panturrilha em pé', 3, 15, 40]]],
   ].map(([nome, ex]) => ({ nome, exercicios: ex.map(([n, series, reps, carga]) => ({ nome: n, series, reps, carga })) }));
   const hoje = amb.hoje();
   fichas.forEach((f, i) => ROTAS['personal.salvarDia'](amb, null, { dia: (diaDaSemana(hoje) - 1 + i * 2) % 7 + 1, ...f }, { id: ana }));
@@ -711,7 +713,7 @@ const API_URL = '';
   amb.inserir('comentarios', [{ id: amb.id(), aluno_id: ana, treino_id: '', texto: 'Hoje desça a barra do supino mais devagar, contando até três.', criado_em: somaDias(hoje, -1) + 'T15:00:00.000Z' }]);
   amb.inserir('avaliacoes', [{ id: amb.id(), aluno_id: ana, data: somaDias(hoje, -21), texto: 'Avaliação inicial.', peso_kg: 65.7, gordura_pct: 27.5, musculo_kg: 25.1, agua_pct: 52, gordura_visceral: 5, metabolismo_kcal: 1380, fotos_json: '[]', criado_em: hoje }]);
   const seg = segundaDe(hoje);
-  ROTAS['personal.salvarSemanal'](amb, { id: p }, { segunda: somaDias(seg, -14), comparar: somaDias(seg, -21), publicar: true, mensagem: 'Boa semana, Ana. As cargas subiram sem perder repetições. Vamos consolidar antes de subir de novo.', proxima: 'Manter as cargas e caprichar na descida do agachamento.', notas: { 'supino reto': 'Execução firme. Continue assim.' } }, { id: ana });
+  ROTAS['personal.salvarSemanal'](amb, { id: p }, { segunda: somaDias(seg, -14), comparar: somaDias(seg, -21), publicar: true, mensagem: 'Boa semana, Ana. As cargas subiram sem perder repetições. Vamos consolidar antes de subir de novo.', proxima: 'Manter as cargas e caprichar na descida do agachamento.', notas: { 'supino reto com barra': 'Execução firme. Continue assim.' } }, { id: ana });
   window.SERVIDOR_LOCAL = async (pedido) => { await new Promise((r) => setTimeout(r, 250)); return JSON.parse(JSON.stringify(atender(amb, JSON.parse(JSON.stringify(pedido))))); };
   try { Object.keys(localStorage).filter((k) => k.startsWith('rox:')).forEach((k) => localStorage.removeItem(k)); } catch { /* sem armazenamento */ }
   // Entrada rápida nos dois perfis
@@ -796,6 +798,214 @@ function confirmar(b, pergunta, rotulo, acao) {
   };
 }
 function irPara(h) { if (location.hash === '#' + h) navegar(); else location.hash = h; }
+</script>
+<script>
+// Menu de exercícios: Grupo muscular > Subcategoria > Exercício.
+// Para mudar a lista, edite aqui. O histórico de cargas segue o nome, então o mesmo nome em dois grupos soma no mesmo histórico.
+const EXERCICIOS = {
+  'Peito': {
+    'Peitoral superior': ['Supino inclinado com barra', 'Supino inclinado com halteres', 'Supino inclinado na máquina', 'Crucifixo inclinado', 'Crossover polia baixa'],
+    'Peitoral médio': ['Supino reto com barra', 'Supino reto com halteres', 'Supino máquina', 'Crucifixo reto com halteres', 'Peck deck', 'Crossover polia média'],
+    'Peitoral inferior': ['Supino declinado com barra', 'Supino declinado com halteres', 'Crossover polia alta', 'Paralelas com inclinação do tronco'],
+  },
+  'Costas': {
+    'Dorsais': ['Puxada frontal aberta', 'Puxada frontal fechada', 'Puxada supinada', 'Barra fixa pronada', 'Barra fixa supinada', 'Pulldown', 'Remada unilateral'],
+    'Trapézio': ['Encolhimento com halteres', 'Encolhimento com barra', 'Remada alta', 'Face pull'],
+    'Romboides e região média': ['Remada curvada', 'Remada cavalinho', 'Remada baixa', 'Remada articulada', 'Crucifixo inverso'],
+    'Lombar': ['Extensão lombar', 'Hiperextensão', 'Good morning'],
+  },
+  'Ombros': {
+    'Deltoide anterior': ['Desenvolvimento com barra', 'Desenvolvimento com halteres', 'Desenvolvimento máquina', 'Elevação frontal com halteres', 'Elevação frontal na polia'],
+    'Deltoide lateral': ['Elevação lateral com halteres', 'Elevação lateral na polia', 'Elevação lateral máquina', 'Remada alta'],
+    'Deltoide posterior': ['Crucifixo inverso', 'Crucifixo inverso máquina', 'Face pull', 'Elevação posterior na polia'],
+  },
+  'Bíceps': {
+    'Bíceps braquial': ['Rosca direta com barra', 'Rosca direta W', 'Rosca alternada', 'Rosca simultânea', 'Rosca concentrada', 'Rosca Scott', 'Rosca na polia'],
+    'Braquial': ['Rosca martelo', 'Rosca martelo cruzada', 'Rosca inversa'],
+  },
+  'Tríceps': {
+    'Cabeça longa': ['Tríceps francês', 'Tríceps testa', 'Tríceps acima da cabeça na polia', 'Tríceps unilateral acima da cabeça'],
+    'Cabeça lateral': ['Tríceps corda', 'Tríceps barra reta', 'Tríceps coice', 'Tríceps máquina'],
+    'Cabeça medial': ['Tríceps inverso na polia', 'Tríceps barra V', 'Tríceps corda'],
+  },
+  'Antebraços': {
+    'Flexores': ['Flexão de punho com barra', 'Flexão de punho com halteres'],
+    'Extensores': ['Extensão de punho com barra', 'Extensão de punho com halteres'],
+    'Braquiorradial': ['Rosca inversa', 'Rosca martelo'],
+  },
+  'Quadríceps': {
+    'Vasto lateral': ['Cadeira extensora', 'Agachamento', 'Leg press'],
+    'Vasto medial': ['Cadeira extensora', 'Agachamento', 'Agachamento com calcanhares elevados'],
+    'Reto femoral': ['Cadeira extensora', 'Sissy squat'],
+  },
+  'Posterior de coxa': {
+    'Isquiotibiais': ['Mesa flexora', 'Cadeira flexora', 'Flexora em pé', 'Stiff com barra', 'Stiff com halteres', 'Levantamento terra romeno', 'Nordic curl'],
+  },
+  'Glúteos': {
+    'Glúteo máximo': ['Elevação pélvica', 'Hip thrust', 'Agachamento profundo', 'Coice na polia', 'Glúteo máquina', 'Afundo'],
+    'Glúteo médio e mínimo': ['Abdução de quadril máquina', 'Abdução na polia', 'Abdução com elástico', 'Caminhada lateral com elástico'],
+  },
+  'Panturrilhas': {
+    'Gastrocnêmio': ['Panturrilha em pé', 'Panturrilha no leg press', 'Panturrilha no smith'],
+    'Sóleo': ['Panturrilha sentada', 'Panturrilha sentada máquina'],
+  },
+  'Abdômen': {
+    'Reto abdominal': ['Abdominal tradicional', 'Abdominal máquina', 'Abdominal infra', 'Elevação de pernas', 'Abdominal na polia'],
+    'Oblíquos': ['Abdominal oblíquo', 'Russian twist', 'Woodchopper na polia', 'Prancha lateral'],
+    'Transverso abdominal': ['Prancha frontal', 'Dead bug', 'Bird dog', 'Vacuum abdominal'],
+  },
+  'Cardio': {
+    'Esteira': ['Caminhada', 'Caminhada inclinada', 'Corrida leve', 'Corrida intervalada'],
+    'Bicicleta': ['Bicicleta ergométrica', 'Spinning', 'Bike intervalada'],
+    'Outros equipamentos': ['Escada ergométrica', 'Elíptico', 'Remo ergométrico'],
+  },
+};
+// Ilustrações do RepDB (repdb.co), usadas no app com crédito. Cada arquivo traz início e fim do movimento lado a lado.
+const ILUSTRACOES = {
+  'Supino inclinado com barra': 'incline-bench-press',
+  'Supino inclinado com halteres': 'incline-db-press',
+  'Crucifixo inclinado': 'incline-dumbbell-fly',
+  'Supino reto com barra': 'bench-press',
+  'Supino reto com halteres': 'db-bench-press',
+  'Supino máquina': 'chest-press-machine',
+  'Crucifixo reto com halteres': 'db-fly',
+  'Peck deck': 'pec-deck',
+  'Supino declinado com barra': 'decline-bench-press-barbell',
+  'Supino declinado com halteres': 'decline-bench-press',
+  'Paralelas com inclinação do tronco': 'dips',
+  'Puxada frontal aberta': 'lat-pulldown',
+  'Puxada frontal fechada': 'close-grip-lat-pulldown',
+  'Puxada supinada': 'reverse-grip-lat-pulldown',
+  'Barra fixa pronada': 'pull-up',
+  'Barra fixa supinada': 'chin-ups',
+  'Pulldown': 'straight-arm-pulldown',
+  'Remada unilateral': 'single-arm-db-row',
+  'Encolhimento com halteres': 'db-shrug',
+  'Encolhimento com barra': 'shrug',
+  'Remada alta': 'upright-row',
+  'Face pull': 'face-pull',
+  'Remada curvada': 'barbell-row',
+  'Remada cavalinho': 't-bar-row',
+  'Remada baixa': 'seated-cable-row',
+  'Remada articulada': 'chest-supported-machine-row',
+  'Crucifixo inverso': 'dumbbell-reverse-fly',
+  'Extensão lombar': 'machine-back-extension',
+  'Hiperextensão': 'back-extension',
+  'Good morning': 'good-morning',
+  'Desenvolvimento com barra': 'ohp',
+  'Desenvolvimento com halteres': 'dumbbell-shoulder-press',
+  'Desenvolvimento máquina': 'machine-shoulder-press',
+  'Elevação frontal com halteres': 'dumbbell-front-raise',
+  'Elevação frontal na polia': 'cable-front-raise',
+  'Elevação lateral com halteres': 'lateral-raise',
+  'Elevação lateral na polia': 'cable-lateral-raise',
+  'Elevação lateral máquina': 'plate-loaded-lateral-raise',
+  'Crucifixo inverso máquina': 'machine-reverse-fly',
+  'Elevação posterior na polia': 'cable-reverse-fly',
+  'Rosca direta com barra': 'barbell-curl',
+  'Rosca direta W': 'ez-bar-curl',
+  'Rosca simultânea': 'bicep-curl',
+  'Rosca concentrada': 'concentration-curl',
+  'Rosca Scott': 'preacher-curl',
+  'Rosca na polia': 'cable-curl',
+  'Rosca martelo': 'hammer-curl',
+  'Rosca martelo cruzada': 'cross-body-hammer-curl',
+  'Rosca inversa': 'reverse-curl',
+  'Tríceps francês': 'dumbbell-tricep-extension',
+  'Tríceps testa': 'skull-crusher',
+  'Tríceps acima da cabeça na polia': 'cable-overhead-tricep-extension',
+  'Tríceps unilateral acima da cabeça': 'single-arm-dumbbell-overhead-tricep-extension',
+  'Tríceps coice': 'tricep-kickback',
+  'Tríceps máquina': 'machine-triceps-extension',
+  'Tríceps barra V': 'v-bar-tricep-pushdown',
+  'Flexão de punho com barra': 'barbell-wrist-curl',
+  'Flexão de punho com halteres': 'dumbbell-wrist-curl',
+  'Extensão de punho com halteres': 'db-reverse-wrist-curl',
+  'Cadeira extensora': 'leg-extension',
+  'Agachamento': 'squat',
+  'Leg press': 'leg-press',
+  'Agachamento com calcanhares elevados': 'heel-elevated-squat',
+  'Mesa flexora': 'leg-curl',
+  'Cadeira flexora': 'seated-leg-curl',
+  'Stiff com barra': 'stiff-leg-deadlift',
+  'Stiff com halteres': 'dumbbell-romanian-deadlift',
+  'Levantamento terra romeno': 'romanian-deadlift',
+  'Nordic curl': 'nordic-hamstring-curl',
+  'Elevação pélvica': 'glute-bridge',
+  'Hip thrust': 'hip-thrust',
+  'Agachamento profundo': 'deep-squat-hold',
+  'Coice na polia': 'cable-kickback',
+  'Afundo': 'lunge',
+  'Abdução de quadril máquina': 'hip-abduction',
+  'Abdução com elástico': 'banded-standing-hip-abduction',
+  'Caminhada lateral com elástico': 'banded-lateral-walk',
+  'Panturrilha em pé': 'standing-calf-raise',
+  'Panturrilha no smith': 'smith-machine-calf-raise',
+  'Panturrilha sentada': 'seated-calf-raise',
+  'Panturrilha sentada máquina': 'seated-calf-raise',
+  'Abdominal tradicional': 'crunches',
+  'Abdominal máquina': 'machine-seated-crunch',
+  'Abdominal infra': 'reverse-crunches',
+  'Elevação de pernas': 'lying-leg-raise',
+  'Abdominal na polia': 'cable-crunch',
+  'Abdominal oblíquo': 'cross-body-crunch',
+  'Russian twist': 'russian-twist',
+  'Prancha lateral': 'side-plank',
+  'Prancha frontal': 'plank',
+  'Dead bug': 'dead-bug',
+  'Bird dog': 'bird-dog',
+  'Caminhada': 'walking',
+  'Caminhada inclinada': 'incline-treadmill-walk',
+  'Corrida leve': 'treadmill-running',
+  'Corrida intervalada': 'treadmill-running',
+  'Bicicleta ergométrica': 'stationary-bike',
+  'Spinning': 'stationary-bike',
+  'Bike intervalada': 'stationary-bike',
+  'Escada ergométrica': 'stair-climber',
+  'Elíptico': 'elliptical-trainer',
+  'Remo ergométrico': 'rowing-machine',
+  'Crossover polia alta': 'cable-fly',
+  'Tríceps barra reta': 'tricep-pushdown',
+};
+const EM_SEGUNDOS = ['Prancha lateral', 'Prancha frontal', 'Vacuum abdominal'];
+const doGrupo = (g) => Object.values(EXERCICIOS[g] || {}).flat();
+/** Exercício por tempo: cardio em minutos, pranchas em segundos. O número usa o campo de repetições. */
+const tempoDe = (nome) => doGrupo('Cardio').includes(nome) ? { u: 'min', rotulo: 'Minutos', padrao: { series: 1, reps: 20, carga: 0 } } : EM_SEGUNDOS.includes(nome) ? { u: 's', rotulo: 'Segundos', padrao: { series: 3, reps: 30, carga: 0 } } : null;
+const previsto = (e) => { const t = tempoDe(e.nome); return (t?.u === 'min' && e.series === 1 ? '' : `${e.series} x `) + e.reps + (t ? ' ' + t.u : ''); };
+const cargaPrevista = (e) => tempoDe(e.nome) && !e.carga ? '' : kg(e.carga);
+
+/**
+ * Reparte os exercícios do dia em grupos, na ordem salva. Primeiro segue o nome do treino ("Peito + Tríceps");
+ * se não der, abre um grupo novo a cada mudança. O que não está no menu fica em "Outros", sem se perder.
+ */
+function separarGrupos(nome, exercicios) {
+  const gs = nome.split(' + ');
+  const dividir = (i, k) => {
+    if (k === gs.length) return i === exercicios.length ? [] : null;
+    for (let f = i + 1; f <= exercicios.length && doGrupo(gs[k]).includes(exercicios[f - 1].nome); f++) {
+      const resto = dividir(f, k + 1); if (resto) return [{ grupo: gs[k], exercicios: exercicios.slice(i, f) }, ...resto];
+    }
+    return null;
+  };
+  const exato = exercicios.length ? dividir(0, 0) : null;
+  if (exato) return exato;
+  const blocos = [];
+  exercicios.forEach((e) => {
+    const u = blocos.at(-1);
+    if (u && u.grupo !== 'Outros' && doGrupo(u.grupo).includes(e.nome)) return u.exercicios.push(e);
+    const g = Object.keys(EXERCICIOS).find((x) => doGrupo(x).includes(e.nome)) || 'Outros';
+    if (u?.grupo === g) u.exercicios.push(e); else blocos.push({ grupo: g, exercicios: [e] });
+  });
+  return blocos;
+}
+/** "Peito + Tríceps", sem repetir grupo e dentro do limite de 60 letras do servidor. */
+function nomeDosGrupos(blocos) {
+  const gs = [...new Set(blocos.map((b) => b.grupo))];
+  let nome = gs.join(' + ');
+  while (nome.length > 60) { gs.pop(); nome = gs.join(' + ') + ' e mais'; }
+  return nome;
+}
+if (typeof module !== 'undefined') module.exports = { EXERCICIOS, ILUSTRACOES, doGrupo, separarGrupos, nomeDosGrupos, tempoDe };
 </script>
 <script>
 // Metas e receitas. Roda no aparelho, sem custo de servidor e sem IA.
@@ -926,9 +1136,13 @@ const MEDIDAS = [['peso_kg', 'Peso', 'kg'], ['gordura_pct', 'Gordura corporal', 
 // situação -> [texto, cor]
 const SITUACAO = { mais_carga: ['Mais carga', 'sobe'], mais_reps: ['Mais repetições', 'sobe'], mais_carga_menos_reps: ['Mais carga, menos repetições', ''], estavel: ['Estável', ''], primeiro: ['Primeiro registro', ''],
   sem_comparacao: ['Sem registro para comparar', ''], menos_reps: ['Menos repetições', 'olho'], menos_carga: ['Menos carga', 'olho'], nao_realizado: ['Não realizado', 'olho'] };
-const seloSituacao = (e) => html`<span class="selo ${SITUACAO[e.situacao][1]}">${SITUACAO[e.situacao][0]}</span>${e.recorde && html` <span class="selo sobe">Recorde</span>`}`;
-const sessaoTexto = (s) => s ? `${kg(s.carga)}, ${s.reps.join(' / ')}` : 'sem registro';
+const seloSituacao = (e) => html`<span class="selo ${SITUACAO[e.situacao][1]}">${tempoDe(e.nome) ? SITUACAO[e.situacao][0].replace('repetições', 'tempo') : SITUACAO[e.situacao][0]}</span>${e.recorde && html` <span class="selo sobe">Recorde</span>`}`;
+const sessaoTexto = (s, nome) => { const t = tempoDe(nome); return !s ? 'sem registro' : t ? `${s.reps.join(' / ')} ${t.u}${s.carga > 0 ? ', ' + kg(s.carga) : ''}` : `${kg(s.carga)}, ${s.reps.join(' / ')}`; };
 
+const urlImagem = (nome) => ILUSTRACOES[nome] ? `${window.PASTA_IMG || 'img/'}${ILUSTRACOES[nome]}.webp` : '';
+/** Miniatura com o fim do movimento; sem ilustração, não ocupa espaço. */
+const miniatura = (nome) => urlImagem(nome) && html`<img class="mini" loading="lazy" alt="" src="${urlImagem(nome)}" width="48" height="48">`;
+const comMiniatura = (nome, corpo) => html`<span class="com-mini">${miniatura(nome)}<span>${corpo}</span></span>`;
 const ICONES = { inicio: 'M3 11l9-8 9 8v10h-6v-6H9v6H3z', treinos: 'M6 6v12M3 9v6M18 6v12M21 9v6M6 12h12', peso: 'M4 5h16v15H4zM8 9a5 5 0 018 0l-3 3h-2z', dieta: 'M7 3v18M4 3v5a3 3 0 006 0V3M17 21v-8M17 13c-4-1-3-10 0-10z', perfil: 'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0' };
 const MENU_ALUNO = [['inicio', 'Início'], ['treinos', 'Treinos'], ['peso', 'Peso'], ['dieta', 'Dieta'], ['perfil', 'Perfil']];
 const MENU_PERSONAL = [['painel', 'Visão geral'], ['alunos', 'Meus alunos'], ['programacao', 'Programação'], ['relatorios', 'Relatório semanal'], ['progressao', 'Progressão de cargas'], ['avaliacoes', 'Avaliações físicas'], ['metas', 'Peso e metas'], ['frases', 'Frases do dia'], ['conta', 'Configurações']];
@@ -957,21 +1171,26 @@ function graficoLinha(pontos, unidade) {
 }
 ['pointerover', 'focusin', 'click'].forEach((ev) => document.addEventListener(ev, (e) => { const g = e.target.closest?.('[data-ler]'); if (g) $('.leitura', g.closest('.grafico')).textContent = g.dataset.ler; }));
 
+/** Em que medir a evolução: kg; ou, sem carga, o tempo ou as repetições da melhor série. */
+function medidaDe(e) {
+  const t = tempoDe(e.nome), porKg = e.recorde > 0, u = porKg ? 'kg' : t ? t.u : 'rep', valor = (x) => porKg ? x.carga : Math.max(...x.series.map((k) => k.reps));
+  return { u, porKg, valor, recorde: porKg ? e.recorde : Math.max(...e.sessoes.map(valor)), repeticoes: t ? t.rotulo : 'Repetições' };
+}
 function telaProgressao(lista, cabeca, i, base) {
   const e = lista[i];
   if (!lista.length) return html`${cabeca}<p>As cargas aparecem aqui depois do primeiro treino registrado.</p>`;
-  if (!e) return html`${cabeca}<ul class="lista">${lista.map((x, k) => { const s = x.sessoes, d = s[s.length - 1].carga - s[0].carga; return html`<li><a class="item" href="#${base}-${k}"><span><b>${x.nome}</b><br><span class="suave">Recorde: ${kg(x.recorde)}${x.sugestao && '. Há sugestão de subir'}</span></span><span class="n"><b>${kg(s[s.length - 1].carga)}</b><br><span class="suave">${s.length > 1 ? sinal(d) + ' kg' : '1 treino'}</span></span></a></li>`; })}</ul>`;
-  const s = e.sessoes, ult = s[s.length - 1];
+  if (!e) return html`${cabeca}<ul class="lista">${lista.map((x, k) => { const s = x.sessoes, m = medidaDe(x); return html`<li><a class="item" href="#${base}-${k}"><span><b>${x.nome}</b><br><span class="suave">Recorde: ${num(m.recorde)} ${m.u}${x.sugestao && '. Há sugestão de subir'}</span></span><span class="n"><b>${num(m.valor(s.at(-1)))} ${m.u}</b><br><span class="suave">${s.length > 1 ? `${sinal(m.valor(s.at(-1)) - m.valor(s[0]))} ${m.u}` : '1 treino'}</span></span></a></li>`; })}</ul>`;
+  const s = e.sessoes, m = medidaDe(e), ult = m.valor(s.at(-1));
   return html`<div><a href="#${base}" class="suave">Todos os exercícios</a><h1>${e.nome}</h1></div>
-    <div class="cartao"><div class="tres"><div class="num"><b>${num(ult.carga)} kg</b><span>Última carga</span></div><div class="num"><b>${sinal(ult.carga - s[0].carga)} kg</b><span>Desde ${diaMes(s[0].data)}</span></div><div class="num"><b>${num(e.recorde)} kg</b><span>Recorde</span></div></div>${graficoLinha(s.map((x) => ({ rotulo: diaMes(x.data), valor: x.carga })), 'kg')}</div>
+    <div class="cartao"><div class="tres"><div class="num"><b>${num(ult)} ${m.u}</b><span>${m.porKg ? 'Última carga' : 'Último treino'}</span></div><div class="num"><b>${sinal(ult - m.valor(s[0]))} ${m.u}</b><span>Desde ${diaMes(s[0].data)}</span></div><div class="num"><b>${num(m.recorde)} ${m.u}</b><span>Recorde</span></div></div>${graficoLinha(s.map((x) => ({ rotulo: diaMes(x.data), valor: m.valor(x) })), m.u)}</div>
     ${e.sugestao && html`<div class="cartao"><h2>Sugestão: de ${num(e.sugestao.de)} para ${num(e.sugestao.para)} kg</h2><p class="suave">As duas últimas vezes cumpriram todas as séries e repetições. O personal confirma a execução e decide.</p></div>`}
-    <section><h2>Últimos treinos</h2><table><thead><tr><th>Data</th><th class="n">Maior carga</th><th class="n">Repetições</th></tr></thead><tbody>${[...s].reverse().map((x) => html`<tr><td>${data(x.data)}</td><td class="n">${kg(x.carga)}</td><td class="n">${x.series.map((k) => k.reps).join(' / ')}</td></tr>`)}</tbody></table></section>`;
+    <section><h2>Últimos treinos</h2><table><thead><tr><th>Data</th>${m.porKg && html`<th class="n">Maior carga</th>`}<th class="n">${m.repeticoes}</th></tr></thead><tbody>${[...s].reverse().map((x) => html`<tr><td>${data(x.data)}</td>${m.porKg && html`<td class="n">${kg(x.carga)}</td>`}<td class="n">${x.series.map((k) => k.reps).join(' / ')}</td></tr>`)}</tbody></table></section>`;
 }
 
 function corpoSemanal(r, notas, campo) { // campo: função que desenha a caixa de comentário (só no painel do personal)
   return html`<div class="cartao"><div class="quatro"><div class="num"><b>${r.concluidos} de ${r.previstos}</b><span>Treinos concluídos</span></div><div class="num"><b>${r.variacaoVolume === null ? num(r.volume) + ' kg' : sinal(r.variacaoVolume) + '%'}</b><span>${r.variacaoVolume === null ? 'Volume total' : 'Volume de treino'}</span></div><div class="num"><b>${r.recordes}</b><span>${r.recordes === 1 ? 'Recorde pessoal' : 'Recordes pessoais'}</span></div><div class="num"><b>${r.minutos} min</b><span>De treino${r.minutosCardio > 0 && `, e ${r.minutosCardio} min de cardio`}</span></div></div>
       <p class="suave">Volume: ${num(r.volume)} kg nesta semana e ${num(r.volumeAnterior)} kg de ${semanaTexto(r.comparar)}.</p></div>
-    <section><h2>Exercício por exercício</h2><ul class="lista">${r.exercicios.map((e) => html`<li><div class="linha entre"><h3>${e.nome}</h3>${e.variacao ? html`<b>${sinal(e.variacao)}%</b>` : ''}</div><p>${seloSituacao(e)}</p><p class="suave">Esta semana: ${sessaoTexto(e.atual)}<br>Antes: ${sessaoTexto(e.anterior)}</p>${campo ? campo(e) : notas[e.chave] && html`<p class="texto">${notas[e.chave]}</p>`}</li>`)}</ul></section>`;
+    <section><h2>Exercício por exercício</h2><ul class="lista">${r.exercicios.map((e) => html`<li><div class="linha entre"><h3>${e.nome}</h3>${e.variacao ? html`<b>${sinal(e.variacao)}%</b>` : ''}</div><p>${seloSituacao(e)}</p><p class="suave">Esta semana: ${sessaoTexto(e.atual, e.nome)}<br>Antes: ${sessaoTexto(e.anterior, e.nome)}</p>${campo ? campo(e) : notas[e.chave] && html`<p class="texto">${notas[e.chave]}</p>`}</li>`)}</ul></section>`;
 }
 
 function listaAvaliacoes(l, acoes) {
@@ -1067,7 +1286,7 @@ async function mostrarArte(alvo, canvas, nome) {
 }
 
 function telaConta(cabeca) {
-  pintar(html`${cabeca}<p>Seu login: <b>${estado.usuario.login}</b></p><form class="cartao" id="senha"><h2>Trocar senha</h2><label>Senha atual<input type="password" name="atual" required autocomplete="current-password"></label><label>Nova senha (8 caracteres ou mais)<input type="password" name="nova" required minlength="8" autocomplete="new-password"></label><button type="submit" class="forte">Trocar senha</button></form><button data-sair>Sair</button>`);
+  pintar(html`${cabeca}<p>Seu login: <b>${estado.usuario.login}</b></p><form class="cartao" id="senha"><h2>Trocar senha</h2><label>Senha atual<input type="password" name="atual" required autocomplete="current-password"></label><label>Nova senha (8 caracteres ou mais)<input type="password" name="nova" required minlength="8" autocomplete="new-password"></label><button type="submit" class="forte">Trocar senha</button></form><button data-sair>Sair</button><p class="suave">Ilustrações dos exercícios: <a href="https://repdb.co" rel="nofollow">Exercise data by RepDB (repdb.co)</a></p>`);
   const f = $('#senha');
   aoEnviar(f, 'Trocando…', async () => { const r = await api('conta.trocarSenha', { atual: f.atual.value, nova: f.nova.value }); estado.token = estado.usuario.token = r.token; guardado.gravar('sessao', estado.usuario); f.reset(); avisar('Senha trocada. Outros aparelhos foram desconectados.'); });
 }
@@ -1143,8 +1362,8 @@ function detalheTreino(id) {
   if (!t) return irPara(`aluno-${ficha.id}`);
   const notas = ficha.comentarios.filter((c) => c.treinoId === id);
   pintar(html`<div><a href="#aluno-${ficha.id}" class="suave">${ficha.nome}</a><h1>${t.nome}</h1><p class="suave">${data(t.data)}, ${t.concluido ? 'concluído' : 'não concluído'}. ${t.seriesFeitas} de ${t.seriesPrevistas} séries, ${num(t.volume)} kg no total${t.minutos && `, ${t.minutos} min`}.</p></div>
-    ${t.exercicios.map((e) => html`<section><div><h2>${e.nome}</h2><p class="suave">Previsto: ${e.series} x ${e.reps}, ${kg(e.carga)}</p></div>
-      ${e.feitas.length ? html`<table><thead><tr><th>Série</th><th class="n">Repetições</th><th class="n">Carga</th></tr></thead><tbody>${e.feitas.map((s) => html`<tr><td>${s.numero}${s.rpe && html` <span class="suave">esforço ${s.rpe}</span>`}</td><td class="n">${s.reps}</td><td class="n">${kg(s.carga)}</td></tr>`)}</tbody></table>` : html`<p>Nenhuma série registrada.</p>`}</section>`)}
+    ${t.exercicios.map((e) => html`<section><div><h2>${e.nome}</h2><p class="suave">Previsto: ${previsto(e)}${cargaPrevista(e) && `, ${cargaPrevista(e)}`}</p></div>
+      ${e.feitas.length ? html`<table><thead><tr><th>Série</th><th class="n">${tempoDe(e.nome)?.rotulo || 'Repetições'}</th><th class="n">Carga</th></tr></thead><tbody>${e.feitas.map((s) => html`<tr><td>${s.numero}${s.rpe && html` <span class="suave">esforço ${s.rpe}</span>`}</td><td class="n">${s.reps}</td><td class="n">${kg(s.carga)}</td></tr>`)}</tbody></table>` : html`<p>Nenhuma série registrada.</p>`}</section>`)}
     <section><h2>Cardio</h2>${t.cardio.length ? t.cardio.map((c) => html`<p>${c.tipo}: ${c.minutos} min, ${INTENSIDADE[c.intensidade].toLowerCase()}</p>`) : html`<p class="suave">Nenhum cardio registrado.</p>`}</section>
     <section><h2>Comentários deste treino</h2>${notas.map((c) => html`<p class="texto">${c.texto}</p>`)}${formComentario()}</section>`);
   ligarComentario(id, () => detalheTreino(id));
@@ -1163,32 +1382,44 @@ function telaProgramacao() {
 function editarDia(n) {
   const original = ficha.programacao[n - 1];
   if (!original) return irPara(`programacao-${ficha.id}`);
-  const nomes = [...new Set([...ficha.progressao.map((e) => e.nome), ...ficha.programacao.flatMap((d) => d.exercicios.map((e) => e.nome))])].sort();
-  const novo = () => ({ nome: '', series: 3, reps: 12, carga: 0 });
-  const tinha = original.exercicios.length > 0;
-  const d = { nome: original.nome, exercicios: tinha ? original.exercicios.map((e) => ({ ...e })) : [novo()] };
-  const colher = () => {
-    d.nome = $('#dia').nomeDia.value;
-    d.exercicios = $$('.exercicio').map((x) => ({ nome: $('[name=nome]', x).value, series: $('[name=series]', x).value, reps: $('[name=reps]', x).value, carga: $('[name=carga]', x).value }));
-  };
-  const salvar = async (exercicios, msg) => { ficha = await api('personal.salvarDia', { alunoId: ficha.id, dia: n, nome: exercicios.length ? d.nome : '', exercicios }); avisar(msg); irPara(`programacao-${ficha.id}`); };
+  const tinha = original.exercicios.length > 0, vazio = () => ({ grupo: '', sub: '', exercicios: [] });
+  const blocos = tinha ? separarGrupos(original.nome, original.exercicios.map((e) => ({ ...e }))).map((b) => ({ ...b, sub: '' })) : [vazio()];
+  const gruposAntes = nomeDosGrupos(blocos);
+  const colher = () => $$('.exercicio').forEach((x) => { const e = blocos[x.dataset.b].exercicios[x.dataset.e]; ['series', 'reps', 'carga'].forEach((k) => { const c = $(`[name=${k}]`, x); if (c) e[k] = c.value; }); });
+  const salvar = async (nome, exercicios, msg) => { ficha = await api('personal.salvarDia', { alunoId: ficha.id, dia: n, nome, exercicios }); avisar(msg); irPara(`programacao-${ficha.id}`); };
+  const opcoes = (l, valor, vazia) => html`<option value="">${vazia}</option>${l.map((x) => html`<option ${x === valor ? 'selected' : ''}>${x}</option>`)}`;
+  const usado = (nome) => blocos.some((b) => b.exercicios.some((e) => e.nome === nome));
+  const campo = (rotulo, k, e, modo) => html`<label>${rotulo}<input name="${k}" inputmode="${modo}" required autocomplete="off" value="${String(e[k]).replace('.', ',')}"></label>`;
+  const cartaoExercicio = (b, i, e, k) => { const t = tempoDe(e.nome); return html`<div class="exercicio" data-b="${i}" data-e="${k}"><h3>${comMiniatura(e.nome, e.nome)}</h3>
+    <div class="tres">${campo('Séries', 'series', e, 'numeric')}${campo(t ? t.rotulo : 'Repetições', 'reps', e, 'numeric')}${t?.u !== 'min' && campo('Carga (kg)', 'carga', e, 'decimal')}</div>
+    <div class="linha entre">${k ? html`<button type="button" class="leve" data-sobe="${i}-${k}">Mover para cima</button>` : html`<span></span>`}<button type="button" class="leve perigo" data-tira="${i}-${k}">Remover</button></div></div>`; };
   const desenhar = () => {
-    pintar(html`<div><a href="#programacao-${ficha.id}" class="suave">Programação de ${ficha.nome}</a><h1>${DIAS[n]}</h1></div>
-      <form id="dia"><label>Nome do treino<input name="nomeDia" required maxlength="60" value="${d.nome}" placeholder="Ex.: Peito e tríceps"></label>
-      ${d.exercicios.map((e, i) => html`<div class="exercicio"><label>Exercício ${i + 1}<input name="nome" required maxlength="80" list="exercicios" autocomplete="off" value="${e.nome}"></label>
-        <div class="tres"><label>Séries<input name="series" inputmode="numeric" required value="${e.series}"></label><label>Repetições<input name="reps" inputmode="numeric" required value="${e.reps}"></label><label>Carga (kg)<input name="carga" inputmode="decimal" required value="${String(e.carga).replace('.', ',')}"></label></div>
-        <div class="linha entre">${i ? html`<button type="button" class="leve" data-sobe="${i}">Mover para cima</button>` : html`<span></span>`}${d.exercicios.length > 1 && html`<button type="button" class="leve perigo" data-tira="${i}">Remover</button>`}</div></div>`)}
-      <button type="button" id="mais">Adicionar exercício</button><datalist id="exercicios">${nomes.map((x) => html`<option value="${x}">`)}</datalist><p class="suave">Use carga 0 para exercícios com o peso do corpo. Repita o mesmo nome para manter o histórico do exercício.</p>
-      <button type="submit" class="forte grande">Salvar ${DIAS[n].toLowerCase()}</button>${tinha && html`<button type="button" class="leve perigo" id="descanso">Tornar dia de descanso</button>`}</form>`);
-    $('#mais').onclick = () => { colher(); d.exercicios.push(novo()); desenhar(); $$('.exercicio [name=nome]').pop().focus(); };
-    $$('[data-tira]').forEach((b) => { b.onclick = () => { colher(); d.exercicios.splice(b.dataset.tira, 1); desenhar(); }; });
-    $$('[data-sobe]').forEach((b) => { b.onclick = () => { colher(); const i = +b.dataset.sobe; d.exercicios.splice(i - 1, 0, d.exercicios.splice(i, 1)[0]); desenhar(); }; });
-    aoEnviar($('#dia'), 'Salvando…', () => { colher(); return salvar(d.exercicios.map((e) => ({ nome: e.nome, series: lerNumero(e.series), reps: lerNumero(e.reps), carga: lerNumero(e.carga) })), 'Treino salvo.'); });
-    if (tinha) confirmar($('#descanso'), 'Confirmar: apagar o treino deste dia', 'Salvando…', () => salvar([], 'Dia de descanso salvo.'));
+    const cheios = blocos.filter((b) => b.exercicios.length);
+    pintar(html`<div><a href="#programacao-${ficha.id}" class="suave">Programação de ${ficha.nome}</a><h1>${DIAS[n]}</h1>${cheios.length > 0 && html`<p>${nomeDosGrupos(cheios)}</p>`}</div>
+      <form id="dia">${blocos.map((b, i) => { const livres = (EXERCICIOS[b.grupo]?.[b.sub] || []).filter((x) => !usado(x)); return html`<section class="cartao">
+        ${b.exercicios.length ? html`<h2>${b.grupo}</h2>` : html`<label>Grupo muscular<select data-grupo="${i}">${opcoes(Object.keys(EXERCICIOS), b.grupo, 'Escolher grupo')}</select></label>`}
+        ${b.exercicios.map((e, k) => cartaoExercicio(b, i, e, k))}
+        ${EXERCICIOS[b.grupo] && html`<label>Subcategoria<select data-sub="${i}">${opcoes(Object.keys(EXERCICIOS[b.grupo]), b.sub, 'Escolher subcategoria')}</select></label>`}
+        ${b.sub && (livres.length ? html`<label>Exercício<select data-ex="${i}">${opcoes(livres, '', 'Escolher e adicionar')}</select></label>` : html`<p class="suave">Todos os exercícios desta subcategoria já estão no treino.</p>`)}
+        ${blocos.length > 1 && html`<div><button type="button" class="leve perigo" data-some="${i}">Remover ${b.grupo ? b.grupo.toLowerCase() : 'este grupo'}</button></div>`}</section>`; })}
+      ${blocos.at(-1).exercicios.length > 0 && html`<button type="button" id="combinar">Combinar treino +</button>`}
+      ${cheios.length > 0 && html`<p class="suave">Use carga 0 para exercícios com o peso do corpo.</p><button type="submit" class="forte grande">Salvar ${DIAS[n].toLowerCase()}</button>`}${tinha && html`<button type="button" class="leve perigo" id="descanso">Tornar dia de descanso</button>`}</form>`);
+    const mudar = (sel, ev, f) => $$(`[data-${sel}]`).forEach((c) => { c[ev] = () => { colher(); const y = scrollY; const foco = f(...c.dataset[sel].split('-').map(Number), c.value); desenhar(); scrollTo(0, y); if (foco) $(foco)?.focus({ preventScroll: true }); }; });
+    mudar('grupo', 'onchange', (i, v) => { blocos[i].grupo = v; const subs = Object.keys(EXERCICIOS[v] || {}); blocos[i].sub = subs.length === 1 ? subs[0] : ''; return `[data-sub="${i}"]`; });
+    mudar('sub', 'onchange', (i, v) => { blocos[i].sub = v; return `[data-ex="${i}"]`; });
+    mudar('ex', 'onchange', (i, v) => { if (v) blocos[i].exercicios.push({ nome: v, ...(tempoDe(v)?.padrao || { series: 3, reps: 12, carga: 0 }) }); return `[data-ex="${i}"]`; });
+    mudar('tira', 'onclick', (i, k) => { blocos[i].exercicios.splice(k, 1); });
+    mudar('sobe', 'onclick', (i, k) => { const l = blocos[i].exercicios; l.splice(k - 1, 0, l.splice(k, 1)[0]); });
+    mudar('some', 'onclick', (i) => { blocos.splice(i, 1); });
+    if ($('#combinar')) $('#combinar').onclick = () => { colher(); blocos.push(vazio()); desenhar(); const g = $(`[data-grupo="${blocos.length - 1}"]`); g.focus(); g.scrollIntoView({ block: 'center' }); };
+    if (cheios.length) aoEnviar($('#dia'), 'Salvando…', () => {
+      colher(); const nome = nomeDosGrupos(cheios);
+      return salvar(tinha && nome === gruposAntes ? original.nome : nome, cheios.flatMap((b) => b.exercicios).map((e) => ({ nome: e.nome, series: lerNumero(e.series), reps: lerNumero(e.reps), carga: lerNumero(e.carga) })), 'Treino salvo.');
+    });
+    if (tinha) confirmar($('#descanso'), 'Confirmar: apagar o treino deste dia', 'Salvando…', () => salvar('', [], 'Dia de descanso salvo.'));
   };
   desenhar();
 }
-
 
 // ---------- relatório semanal ----------
 async function telaSemanal(seg) {
@@ -1350,7 +1581,7 @@ function telaInicio() {
 }
 function telaTreinos() {
   pintar(html`<h1>Treinos</h1>${cartaoHoje()}<section><h2>Minha programação</h2><ul class="lista">${dados.dias.map((d) => { const cab = html`<span class="dia ${d.dia === dados.diaSemana ? 'hoje' : ''}"><i>${DIAS[d.dia].slice(0, 3)}</i><span><b>${d.exercicios.length ? d.nome : 'Descanso'}</b>${d.exercicios.length > 0 && html`<br><span class="suave">${plural(d.exercicios.length, 'exercício', 'exercícios')}</span>`}</span></span>`;
-    return html`<li>${d.exercicios.length ? html`<details><summary>${cab}</summary><table><tbody>${d.exercicios.map((e) => html`<tr><td>${e.nome}</td><td class="n">${e.series} x ${e.reps}</td><td class="n">${kg(e.carga)}</td></tr>`)}</tbody></table></details>` : cab}</li>`; })}</ul></section>`);
+    return html`<li>${d.exercicios.length ? html`<details><summary>${cab}</summary><table><tbody>${d.exercicios.map((e) => html`<tr><td>${comMiniatura(e.nome, e.nome)}</td><td class="n">${previsto(e)}</td><td class="n">${cargaPrevista(e)}</td></tr>`)}</tbody></table></details>` : cab}</li>`; })}</ul></section>`);
   ligarHoje();
 }
 
@@ -1359,12 +1590,13 @@ function telaTreino() {
   if (!t || t.concluido) return irPara('treinos');
   const pendente = t.exercicios.findIndex((e) => e.feitas.length < e.series);
   if (!foco && (pendente < 0 || encerrou)) return telaCardio(t);
-  const i = foco ? foco.ex : pendente, e = t.exercicios[i], n = foco ? foco.n : e.feitas.length + 1, corrigindo = n <= e.feitas.length, ant = e.anterior[n - 1];
+  const i = foco ? foco.ex : pendente, e = t.exercicios[i], n = foco ? foco.n : e.feitas.length + 1, corrigindo = n <= e.feitas.length, ant = e.anterior[n - 1], tempo = tempoDe(e.nome);
   const base = e.feitas[n - 1] || e.feitas.at(-1) || e, rpe = e.feitas[n - 1]?.rpe; // parte da série anterior; na primeira, do previsto
-  pintar(html`<div><p class="suave">Exercício ${i + 1} de ${t.exercicios.length}</p><h1>${e.nome}</h1><p>Previsto: ${e.series} x ${e.reps}, ${kg(e.carga)}</p></div>
+  pintar(html`<div><p class="suave">Exercício ${i + 1} de ${t.exercicios.length}</p><h1>${e.nome}</h1><p>Previsto: ${previsto(e)}${cargaPrevista(e) && `, ${cargaPrevista(e)}`}</p></div>
+    ${urlImagem(e.nome) && html`<details class="como" ${e.feitas.length ? '' : 'open'}><summary><span>Como fazer</span></summary><img alt="Ilustração do movimento: ${e.nome}" src="${urlImagem(e.nome)}"></details>`}
     <div class="series" aria-label="Séries">${Array.from({ length: e.series }, (_, k) => { const feita = k < e.feitas.length; return html`<button class="${feita ? 'feita' : ''} ${k + 1 === n ? 'atual' : ''}" ${feita ? '' : 'disabled'} data-serie="${k + 1}" aria-label="Série ${k + 1}, ${feita ? 'registrada, tocar para corrigir' : 'não registrada'}">${k + 1}</button>`; })}</div>
-    <form id="serie"><div><h2>${corrigindo ? 'Corrigir série' : 'Série'} ${n} de ${e.series}</h2><p class="suave">${ant ? html`Na última vez: <b>${kg(ant.carga)} x ${ant.reps}</b>` : 'Primeiro registro desta série.'}${e.recorde > 0 && `. Recorde: ${kg(e.recorde)}`}</p></div>
-      ${[['carga', 'Carga usada (kg)', 2.5, 'decimal'], ['reps', 'Repetições feitas', 1, 'numeric']].map(([k, rot, passo, modo]) => html`<div><label for="${k}">${rot}</label><div class="ajuste"><button type="button" data-k="${k}" data-v="${-passo}" aria-label="Diminuir ${rot.toLowerCase()}">−</button><input id="${k}" inputmode="${modo}" autocomplete="off" value="${String(base[k]).replace('.', ',')}"><button type="button" data-k="${k}" data-v="${passo}" aria-label="Aumentar ${rot.toLowerCase()}">+</button></div></div>`)}
+    <form id="serie"><div><h2>${corrigindo ? 'Corrigir série' : 'Série'} ${n} de ${e.series}</h2><p class="suave">${ant ? html`Na última vez: <b>${tempo ? `${ant.reps} ${tempo.u}${ant.carga > 0 ? ', ' + kg(ant.carga) : ''}` : `${kg(ant.carga)} x ${ant.reps}`}</b>` : 'Primeiro registro desta série.'}${e.recorde > 0 && `. Recorde: ${kg(e.recorde)}`}</p></div>
+      ${[['carga', 'Carga usada (kg)', 2.5, 'decimal'], ['reps', tempo ? `${tempo.rotulo} feitos` : 'Repetições feitas', tempo?.u === 's' ? 5 : 1, 'numeric']].filter(([k]) => k === 'reps' || tempo?.u !== 'min').map(([k, rot, passo, modo]) => html`<div><label for="${k}">${rot}</label><div class="ajuste"><button type="button" data-k="${k}" data-v="${-passo}" aria-label="Diminuir ${rot.toLowerCase()}">−</button><input id="${k}" inputmode="${modo}" autocomplete="off" value="${String(base[k]).replace('.', ',')}"><button type="button" data-k="${k}" data-v="${passo}" aria-label="Aumentar ${rot.toLowerCase()}">+</button></div></div>`)}
       ${n === e.series && html`<fieldset class="opcoes rpe"><legend>Esforço nesta série (opcional; 10 é o máximo)</legend>${[6, 7, 8, 9, 10].map((v) => html`<label><input type="radio" name="rpe" value="${v}" ${v === rpe ? 'checked' : ''}><span>${v}</span></label>`)}</fieldset>`}
       <button type="submit" class="forte grande">${corrigindo ? 'Salvar correção' : `Registrar série ${n}`}</button>${foco && html`<button type="button" class="leve" id="voltar">Voltar sem corrigir</button>`}</form>
     <p class="suave" id="fila" role="status"></p>${resumoExercicios(t)}
@@ -1376,8 +1608,8 @@ function telaTreino() {
   else confirmar($('#encerrar'), 'Confirmar: ir para o cardio', '…', async () => { encerrou = true; telaTreino(); scrollTo(0, 0); });
   $('#serie').onsubmit = (ev) => {
     ev.preventDefault();
-    const reps = lerNumero($('#reps').value), carga = lerNumero($('#carga').value), marcado = $('[name=rpe]:checked');
-    if (!Number.isInteger(reps) || reps > 500) return avisar('Repetições: informe um número inteiro.');
+    const reps = lerNumero($('#reps').value), carga = $('#carga') ? lerNumero($('#carga').value) : 0, marcado = $('[name=rpe]:checked');
+    if (!Number.isInteger(reps) || reps > 500) return avisar(`${tempo?.rotulo || 'Repetições'}: informe um número inteiro.`);
     if (!(carga <= 1000)) return avisar('Carga: informe um número de 0 a 1000.');
     const s = { numero: n, reps, carga, rpe: marcado ? +marcado.value : null };
     if (!corrigindo && reps > 0 && e.recorde > 0 && carga > Math.max(e.recorde, ...e.feitas.map((x) => x.carga))) avisar(`Recorde no ${e.nome}: ${kg(carga)}.`);
@@ -1385,7 +1617,7 @@ function telaTreino() {
     foco = null; telaTreino(); scrollTo(0, 0);
   };
 }
-const resumoExercicios = (t) => html`<section><h2>${t.nome}</h2><ul class="lista">${t.exercicios.map((e, i) => html`<li class="linha entre"><span>${e.nome}<br><span class="suave">${e.feitas.length} de ${e.series} séries</span></span>${e.feitas.length > 0 && html`<button class="leve" data-rever="${i}">Corrigir</button>`}</li>`)}</ul></section>`;
+const resumoExercicios = (t) => html`<section><h2>${t.nome}</h2><ul class="lista">${t.exercicios.map((e, i) => html`<li class="linha entre">${comMiniatura(e.nome, html`${e.nome}<br><span class="suave">${e.feitas.length} de ${e.series} séries</span>`)}${e.feitas.length > 0 && html`<button class="leve" data-rever="${i}">Corrigir</button>`}</li>`)}</ul></section>`;
 function ligarResumo() { $$('[data-rever]').forEach((b) => { b.onclick = () => { foco = { ex: +b.dataset.rever, n: 1 }; telaTreino(); scrollTo(0, 0); }; }); }
 
 function telaCardio(t) {
@@ -1426,7 +1658,7 @@ function telaResumo() {
   if (!resumo) return irPara('treinos');
   const avancos = resumo.filter((e) => e.recorde || SITUACAO[e.situacao][1] === 'sobe').length, sug = resumo.filter((e) => e.sugestao);
   pintar(html`<div><h1>Treino concluído</h1><p>${avancos ? `Você avançou em ${plural(avancos, 'exercício', 'exercícios')}.` : 'Treino registrado. A próxima comparação parte daqui.'}</p></div>
-    <ul class="lista">${resumo.map((e) => html`<li><h3>${e.nome}</h3><p>${seloSituacao(e)}</p><p class="suave">Hoje: ${sessaoTexto(e.atual)}<br>Antes: ${sessaoTexto(e.anterior)}</p></li>`)}</ul>
+    <ul class="lista">${resumo.map((e) => html`<li><h3>${e.nome}</h3><p>${seloSituacao(e)}</p><p class="suave">Hoje: ${sessaoTexto(e.atual, e.nome)}<br>Antes: ${sessaoTexto(e.anterior, e.nome)}</p></li>`)}</ul>
     ${sug.length > 0 && html`<section class="cartao"><h2>Converse com seu personal</h2><p>Você cumpriu tudo nas duas últimas vezes. Se a execução estiver boa, ele pode subir a carga:</p>${sug.map((e) => html`<p>${e.nome}: de ${num(e.sugestao.de)} para <b>${num(e.sugestao.para)} kg</b></p>`)}</section>`}<a class="botao forte" href="#inicio">Voltar ao início</a>`);
 }
 
