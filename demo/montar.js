@@ -8,5 +8,5 @@ let h = ler('docs/index.html')
   .replace(/<link rel="(icon|apple-touch-icon)"[^\n]*\n/g, '')
   .replace('<link rel="stylesheet" href="estilo.css">', () => `<style>\n${ler('docs/estilo.css')}</style>`)
   .replace('<div id="app">', () => barra + '\n<div id="app">');
-h = h.slice(0, h.indexOf('<script src')) + script('apps-script/Nucleo.gs', 'apps-script/Evolucao.gs', 'testes/memoria.js', 'docs/config.js', 'demo/exemplo.js', 'docs/base.js', 'docs/dieta.js', 'docs/comum.js', 'docs/personal.js', 'docs/aluno.js', 'docs/app.js') + '\n</body>\n</html>\n';
-fs.writeFileSync(path.join(__dirname, '../docs/demo/index.html'), h);
+h = h.slice(0, h.indexOf('<script src')) + `<script>window.PASTA_IMG = '${process.argv[2] || '../img/'}';</script>\n` + script('apps-script/Nucleo.gs', 'apps-script/Evolucao.gs', 'testes/memoria.js', 'docs/config.js', 'demo/exemplo.js', 'docs/base.js', 'docs/exercicios.js', 'docs/dieta.js', 'docs/comum.js', 'docs/personal.js', 'docs/aluno.js', 'docs/app.js') + '\n</body>\n</html>\n';
+fs.writeFileSync(process.argv[3] || path.join(__dirname, '../docs/demo/index.html'), h);

@@ -8,9 +8,9 @@
   };
   const p = pessoa('personal', 'Carla Mendes', 'personal'), ana = pessoa('aluno', 'Ana Souza', 'aluno', p); pessoa('aluno', 'Bruno Lima', 'bruno', p);
   const fichas = [
-    ['Peito e tríceps', [['Supino reto', 3, 10, 30], ['Crucifixo inclinado', 3, 12, 10], ['Tríceps na polia', 3, 12, 20]]],
-    ['Costas e bíceps', [['Puxada frontal', 3, 10, 40], ['Remada baixa', 3, 10, 35], ['Rosca direta', 3, 12, 15]]],
-    ['Pernas', [['Agachamento livre', 4, 8, 50], ['Leg press', 3, 12, 120], ['Panturrilha em pé', 3, 15, 40]]],
+    ['Peito + Tríceps', [['Supino reto com barra', 3, 10, 30], ['Crucifixo inclinado', 3, 12, 10], ['Tríceps corda', 3, 12, 20]]],
+    ['Costas + Bíceps', [['Puxada frontal aberta', 3, 10, 40], ['Remada baixa', 3, 10, 35], ['Rosca direta com barra', 3, 12, 15]]],
+    ['Quadríceps + Panturrilhas', [['Agachamento', 4, 8, 50], ['Leg press', 3, 12, 120], ['Panturrilha em pé', 3, 15, 40]]],
   ].map(([nome, ex]) => ({ nome, exercicios: ex.map(([n, series, reps, carga]) => ({ nome: n, series, reps, carga })) }));
   const hoje = amb.hoje();
   fichas.forEach((f, i) => ROTAS['personal.salvarDia'](amb, null, { dia: (diaDaSemana(hoje) - 1 + i * 2) % 7 + 1, ...f }, { id: ana }));
@@ -27,7 +27,7 @@
   amb.inserir('comentarios', [{ id: amb.id(), aluno_id: ana, treino_id: '', texto: 'Hoje desça a barra do supino mais devagar, contando até três.', criado_em: somaDias(hoje, -1) + 'T15:00:00.000Z' }]);
   amb.inserir('avaliacoes', [{ id: amb.id(), aluno_id: ana, data: somaDias(hoje, -21), texto: 'Avaliação inicial.', peso_kg: 65.7, gordura_pct: 27.5, musculo_kg: 25.1, agua_pct: 52, gordura_visceral: 5, metabolismo_kcal: 1380, fotos_json: '[]', criado_em: hoje }]);
   const seg = segundaDe(hoje);
-  ROTAS['personal.salvarSemanal'](amb, { id: p }, { segunda: somaDias(seg, -14), comparar: somaDias(seg, -21), publicar: true, mensagem: 'Boa semana, Ana. As cargas subiram sem perder repetições. Vamos consolidar antes de subir de novo.', proxima: 'Manter as cargas e caprichar na descida do agachamento.', notas: { 'supino reto': 'Execução firme. Continue assim.' } }, { id: ana });
+  ROTAS['personal.salvarSemanal'](amb, { id: p }, { segunda: somaDias(seg, -14), comparar: somaDias(seg, -21), publicar: true, mensagem: 'Boa semana, Ana. As cargas subiram sem perder repetições. Vamos consolidar antes de subir de novo.', proxima: 'Manter as cargas e caprichar na descida do agachamento.', notas: { 'supino reto com barra': 'Execução firme. Continue assim.' } }, { id: ana });
   window.SERVIDOR_LOCAL = async (pedido) => { await new Promise((r) => setTimeout(r, 250)); return JSON.parse(JSON.stringify(atender(amb, JSON.parse(JSON.stringify(pedido))))); };
   try { Object.keys(localStorage).filter((k) => k.startsWith('rox:')).forEach((k) => localStorage.removeItem(k)); } catch { /* sem armazenamento */ }
   // Entrada rápida nos dois perfis
