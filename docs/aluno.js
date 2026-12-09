@@ -70,7 +70,7 @@ function telaInicio() {
 }
 function telaTreinos() {
   pintar(html`<h1>Treinos</h1>${cartaoHoje()}<section><h2>Minha programação</h2><ul class="lista">${dados.dias.map((d) => { const cab = html`<span class="dia ${d.dia === dados.diaSemana ? 'hoje' : ''}"><i>${DIAS[d.dia].slice(0, 3)}</i><span><b>${d.exercicios.length ? d.nome : 'Descanso'}</b>${d.exercicios.length > 0 && html`<br><span class="suave">${plural(d.exercicios.length, 'exercício', 'exercícios')}</span>`}</span></span>`;
-    return html`<li>${d.exercicios.length ? html`<details><summary>${cab}</summary><table><tbody>${d.exercicios.map((e) => html`<tr><td>${e.nome}</td><td class="n">${e.series} x ${e.reps}</td><td class="n">${kg(e.carga)}</td></tr>`)}</tbody></table></details>` : cab}</li>`; })}</ul></section>`);
+    return html`<li>${d.exercicios.length ? html`<details><summary>${cab}</summary><table><tbody>${d.exercicios.map((e) => html`<tr><td>${comMiniatura(e.nome, e.nome)}</td><td class="n">${previsto(e)}</td><td class="n">${cargaPrevista(e)}</td></tr>`)}</tbody></table></details>` : cab}</li>`; })}</ul></section>`);
   ligarHoje();
 }
 
@@ -79,12 +79,13 @@ function telaTreino() {
   if (!t || t.concluido) return irPara('treinos');
   const pendente = t.exercicios.findIndex((e) => e.feitas.length < e.series);
   if (!foco && (pendente < 0 || encerrou)) return telaCardio(t);
-  const i = foco ? foco.ex : pendente, e = t.exercicios[i], n = foco ? foco.n : e.feitas.length + 1, corrigindo = n <= e.feitas.length, ant = e.anterior[n - 1];
+  const i = foco ? foco.ex : pendente, e = t.exercicios[i], n = foco ? foco.n : e.feitas.length + 1, corrigindo = n <= e.feitas.length, ant = e.anterior[n - 1], tempo = tempoDe(e.nome);
   const base = e.feitas[n - 1] || e.feitas.at(-1) || e, rpe = e.feitas[n - 1]?.rpe; // parte da série anterior; na primeira, do previsto
-  pintar(html`<div><p class="suave">Exercício ${i + 1} de ${t.exercicios.length}</p><h1>${e.nome}</h1><p>Previsto: ${e.series} x ${e.reps}, ${kg(e.carga)}</p></div>
+  pintar(html`<div><p class="suave">Exercício ${i + 1} de ${t.exercicios.length}</p><h1>${e.nome}</h1><p>Previsto: ${previsto(e)}${cargaPrevista(e) && `, ${cargaPrevista(e)}`}</p></div>
+    ${urlImagem(e.nome) && html`<details class="como" ${e.feitas.length ? '' : 'open'}><summary><span>Como fazer</span></summary><img alt="Ilustração do movimento: ${e.nome}" src="${urlImagem(e.nome)}"></details>`}
     <div class="series" aria-label="Séries">${Array.from({ length: e.series }, (_, k) => { const feita = k < e.feitas.length; return html`<button class="${feita ? 'feita' : ''} ${k + 1 === n ? 'atual' : ''}" ${feita ? '' : 'disabled'} data-serie="${k + 1}" aria-label="Série ${k + 1}, ${feita ? 'registrada, tocar para corrigir' : 'não registrada'}">${k + 1}</button>`; })}</div>
-    <form id="serie"><div><h2>${corrigindo ? 'Corrigir série' : 'Série'} ${n} de ${e.series}</h2><p class="suave">${ant ? html`Na última vez: <b>${kg(ant.carga)} x ${ant.reps}</b>` : 'Primeiro registro desta série.'}${e.recorde > 0 && `. Recorde: ${kg(e.recorde)}`}</p></div>
-      ${[['carga', 'Carga usada (kg)', 2.5, 'decimal'], ['reps', 'Repetições feitas', 1, 'numeric']].map(([k, rot, passo, modo]) => html`<div><label for="${k}">${rot}</label><div class="ajuste"><button type="button" data-k="${k}" data-v="${-passo}" aria-label="Diminuir ${rot.toLowerCase()}">−</button><input id="${k}" inputmode="${modo}" autocomplete="off" value="${String(base[k]).replace('.', ',')}"><button type="button" data-k="${k}" data-v="${passo}" aria-label="Aumentar ${rot.toLowerCase()}">+</button></div></div>`)}
+    <form id="serie"><div><h2>${corrigindo ? 'Corrigir série' : 'Série'} ${n} de ${e.series}</h2><p class="suave">${ant ? html`Na última vez: <b>${tempo ? `${ant.reps} ${tempo.u}${ant.carga > 0 ? ', ' + kg(ant.carga) : ''}` : `${kg(ant.carga)} x ${ant.reps}`}</b>` : 'Primeiro registro desta série.'}${e.recorde > 0 && `. Recorde: ${kg(e.recorde)}`}</p></div>
+      ${[['carga', 'Carga usada (kg)', 2.5, 'decimal'], ['reps', tempo ? `${tempo.rotulo} feitos` : 'Repetições feitas', tempo?.u === 's' ? 5 : 1, 'numeric']].filter(([k]) => k === 'reps' || tempo?.u !== 'min').map(([k, rot, passo, modo]) => html`<div><label for="${k}">${rot}</label><div class="ajuste"><button type="button" data-k="${k}" data-v="${-passo}" aria-label="Diminuir ${rot.toLowerCase()}">−</button><input id="${k}" inputmode="${modo}" autocomplete="off" value="${String(base[k]).replace('.', ',')}"><button type="button" data-k="${k}" data-v="${passo}" aria-label="Aumentar ${rot.toLowerCase()}">+</button></div></div>`)}
       ${n === e.series && html`<fieldset class="opcoes rpe"><legend>Esforço nesta série (opcional; 10 é o máximo)</legend>${[6, 7, 8, 9, 10].map((v) => html`<label><input type="radio" name="rpe" value="${v}" ${v === rpe ? 'checked' : ''}><span>${v}</span></label>`)}</fieldset>`}
       <button type="submit" class="forte grande">${corrigindo ? 'Salvar correção' : `Registrar série ${n}`}</button>${foco && html`<button type="button" class="leve" id="voltar">Voltar sem corrigir</button>`}</form>
     <p class="suave" id="fila" role="status"></p>${resumoExercicios(t)}
@@ -96,8 +97,8 @@ function telaTreino() {
   else confirmar($('#encerrar'), 'Confirmar: ir para o cardio', '…', async () => { encerrou = true; telaTreino(); scrollTo(0, 0); });
   $('#serie').onsubmit = (ev) => {
     ev.preventDefault();
-    const reps = lerNumero($('#reps').value), carga = lerNumero($('#carga').value), marcado = $('[name=rpe]:checked');
-    if (!Number.isInteger(reps) || reps > 500) return avisar('Repetições: informe um número inteiro.');
+    const reps = lerNumero($('#reps').value), carga = $('#carga') ? lerNumero($('#carga').value) : 0, marcado = $('[name=rpe]:checked');
+    if (!Number.isInteger(reps) || reps > 500) return avisar(`${tempo?.rotulo || 'Repetições'}: informe um número inteiro.`);
     if (!(carga <= 1000)) return avisar('Carga: informe um número de 0 a 1000.');
     const s = { numero: n, reps, carga, rpe: marcado ? +marcado.value : null };
     if (!corrigindo && reps > 0 && e.recorde > 0 && carga > Math.max(e.recorde, ...e.feitas.map((x) => x.carga))) avisar(`Recorde no ${e.nome}: ${kg(carga)}.`);
@@ -105,7 +106,7 @@ function telaTreino() {
     foco = null; telaTreino(); scrollTo(0, 0);
   };
 }
-const resumoExercicios = (t) => html`<section><h2>${t.nome}</h2><ul class="lista">${t.exercicios.map((e, i) => html`<li class="linha entre"><span>${e.nome}<br><span class="suave">${e.feitas.length} de ${e.series} séries</span></span>${e.feitas.length > 0 && html`<button class="leve" data-rever="${i}">Corrigir</button>`}</li>`)}</ul></section>`;
+const resumoExercicios = (t) => html`<section><h2>${t.nome}</h2><ul class="lista">${t.exercicios.map((e, i) => html`<li class="linha entre">${comMiniatura(e.nome, html`${e.nome}<br><span class="suave">${e.feitas.length} de ${e.series} séries</span>`)}${e.feitas.length > 0 && html`<button class="leve" data-rever="${i}">Corrigir</button>`}</li>`)}</ul></section>`;
 function ligarResumo() { $$('[data-rever]').forEach((b) => { b.onclick = () => { foco = { ex: +b.dataset.rever, n: 1 }; telaTreino(); scrollTo(0, 0); }; }); }
 
 function telaCardio(t) {
@@ -146,7 +147,7 @@ function telaResumo() {
   if (!resumo) return irPara('treinos');
   const avancos = resumo.filter((e) => e.recorde || SITUACAO[e.situacao][1] === 'sobe').length, sug = resumo.filter((e) => e.sugestao);
   pintar(html`<div><h1>Treino concluído</h1><p>${avancos ? `Você avançou em ${plural(avancos, 'exercício', 'exercícios')}.` : 'Treino registrado. A próxima comparação parte daqui.'}</p></div>
-    <ul class="lista">${resumo.map((e) => html`<li><h3>${e.nome}</h3><p>${seloSituacao(e)}</p><p class="suave">Hoje: ${sessaoTexto(e.atual)}<br>Antes: ${sessaoTexto(e.anterior)}</p></li>`)}</ul>
+    <ul class="lista">${resumo.map((e) => html`<li><h3>${e.nome}</h3><p>${seloSituacao(e)}</p><p class="suave">Hoje: ${sessaoTexto(e.atual, e.nome)}<br>Antes: ${sessaoTexto(e.anterior, e.nome)}</p></li>`)}</ul>
     ${sug.length > 0 && html`<section class="cartao"><h2>Converse com seu personal</h2><p>Você cumpriu tudo nas duas últimas vezes. Se a execução estiver boa, ele pode subir a carga:</p>${sug.map((e) => html`<p>${e.nome}: de ${num(e.sugestao.de)} para <b>${num(e.sugestao.para)} kg</b></p>`)}</section>`}<a class="botao forte" href="#inicio">Voltar ao início</a>`);
 }
 

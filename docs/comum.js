@@ -7,9 +7,13 @@ const MEDIDAS = [['peso_kg', 'Peso', 'kg'], ['gordura_pct', 'Gordura corporal', 
 // situação -> [texto, cor]
 const SITUACAO = { mais_carga: ['Mais carga', 'sobe'], mais_reps: ['Mais repetições', 'sobe'], mais_carga_menos_reps: ['Mais carga, menos repetições', ''], estavel: ['Estável', ''], primeiro: ['Primeiro registro', ''],
   sem_comparacao: ['Sem registro para comparar', ''], menos_reps: ['Menos repetições', 'olho'], menos_carga: ['Menos carga', 'olho'], nao_realizado: ['Não realizado', 'olho'] };
-const seloSituacao = (e) => html`<span class="selo ${SITUACAO[e.situacao][1]}">${SITUACAO[e.situacao][0]}</span>${e.recorde && html` <span class="selo sobe">Recorde</span>`}`;
-const sessaoTexto = (s) => s ? `${kg(s.carga)}, ${s.reps.join(' / ')}` : 'sem registro';
+const seloSituacao = (e) => html`<span class="selo ${SITUACAO[e.situacao][1]}">${tempoDe(e.nome) ? SITUACAO[e.situacao][0].replace('repetições', 'tempo') : SITUACAO[e.situacao][0]}</span>${e.recorde && html` <span class="selo sobe">Recorde</span>`}`;
+const sessaoTexto = (s, nome) => { const t = tempoDe(nome); return !s ? 'sem registro' : t ? `${s.reps.join(' / ')} ${t.u}${s.carga > 0 ? ', ' + kg(s.carga) : ''}` : `${kg(s.carga)}, ${s.reps.join(' / ')}`; };
 
+const urlImagem = (nome) => ILUSTRACOES[nome] ? `${window.PASTA_IMG || 'img/'}${ILUSTRACOES[nome]}.webp` : '';
+/** Miniatura com o fim do movimento; sem ilustração, não ocupa espaço. */
+const miniatura = (nome) => urlImagem(nome) && html`<img class="mini" loading="lazy" alt="" src="${urlImagem(nome)}" width="48" height="48">`;
+const comMiniatura = (nome, corpo) => html`<span class="com-mini">${miniatura(nome)}<span>${corpo}</span></span>`;
 const ICONES = { inicio: 'M3 11l9-8 9 8v10h-6v-6H9v6H3z', treinos: 'M6 6v12M3 9v6M18 6v12M21 9v6M6 12h12', peso: 'M4 5h16v15H4zM8 9a5 5 0 018 0l-3 3h-2z', dieta: 'M7 3v18M4 3v5a3 3 0 006 0V3M17 21v-8M17 13c-4-1-3-10 0-10z', perfil: 'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0' };
 const MENU_ALUNO = [['inicio', 'Início'], ['treinos', 'Treinos'], ['peso', 'Peso'], ['dieta', 'Dieta'], ['perfil', 'Perfil']];
 const MENU_PERSONAL = [['painel', 'Visão geral'], ['alunos', 'Meus alunos'], ['programacao', 'Programação'], ['relatorios', 'Relatório semanal'], ['progressao', 'Progressão de cargas'], ['avaliacoes', 'Avaliações físicas'], ['metas', 'Peso e metas'], ['frases', 'Frases do dia'], ['conta', 'Configurações']];
@@ -38,21 +42,26 @@ function graficoLinha(pontos, unidade) {
 }
 ['pointerover', 'focusin', 'click'].forEach((ev) => document.addEventListener(ev, (e) => { const g = e.target.closest?.('[data-ler]'); if (g) $('.leitura', g.closest('.grafico')).textContent = g.dataset.ler; }));
 
+/** Em que medir a evolução: kg; ou, sem carga, o tempo ou as repetições da melhor série. */
+function medidaDe(e) {
+  const t = tempoDe(e.nome), porKg = e.recorde > 0, u = porKg ? 'kg' : t ? t.u : 'rep', valor = (x) => porKg ? x.carga : Math.max(...x.series.map((k) => k.reps));
+  return { u, porKg, valor, recorde: porKg ? e.recorde : Math.max(...e.sessoes.map(valor)), repeticoes: t ? t.rotulo : 'Repetições' };
+}
 function telaProgressao(lista, cabeca, i, base) {
   const e = lista[i];
   if (!lista.length) return html`${cabeca}<p>As cargas aparecem aqui depois do primeiro treino registrado.</p>`;
-  if (!e) return html`${cabeca}<ul class="lista">${lista.map((x, k) => { const s = x.sessoes, d = s[s.length - 1].carga - s[0].carga; return html`<li><a class="item" href="#${base}-${k}"><span><b>${x.nome}</b><br><span class="suave">Recorde: ${kg(x.recorde)}${x.sugestao && '. Há sugestão de subir'}</span></span><span class="n"><b>${kg(s[s.length - 1].carga)}</b><br><span class="suave">${s.length > 1 ? sinal(d) + ' kg' : '1 treino'}</span></span></a></li>`; })}</ul>`;
-  const s = e.sessoes, ult = s[s.length - 1];
+  if (!e) return html`${cabeca}<ul class="lista">${lista.map((x, k) => { const s = x.sessoes, m = medidaDe(x); return html`<li><a class="item" href="#${base}-${k}"><span><b>${x.nome}</b><br><span class="suave">Recorde: ${num(m.recorde)} ${m.u}${x.sugestao && '. Há sugestão de subir'}</span></span><span class="n"><b>${num(m.valor(s.at(-1)))} ${m.u}</b><br><span class="suave">${s.length > 1 ? `${sinal(m.valor(s.at(-1)) - m.valor(s[0]))} ${m.u}` : '1 treino'}</span></span></a></li>`; })}</ul>`;
+  const s = e.sessoes, m = medidaDe(e), ult = m.valor(s.at(-1));
   return html`<div><a href="#${base}" class="suave">Todos os exercícios</a><h1>${e.nome}</h1></div>
-    <div class="cartao"><div class="tres"><div class="num"><b>${num(ult.carga)} kg</b><span>Última carga</span></div><div class="num"><b>${sinal(ult.carga - s[0].carga)} kg</b><span>Desde ${diaMes(s[0].data)}</span></div><div class="num"><b>${num(e.recorde)} kg</b><span>Recorde</span></div></div>${graficoLinha(s.map((x) => ({ rotulo: diaMes(x.data), valor: x.carga })), 'kg')}</div>
+    <div class="cartao"><div class="tres"><div class="num"><b>${num(ult)} ${m.u}</b><span>${m.porKg ? 'Última carga' : 'Último treino'}</span></div><div class="num"><b>${sinal(ult - m.valor(s[0]))} ${m.u}</b><span>Desde ${diaMes(s[0].data)}</span></div><div class="num"><b>${num(m.recorde)} ${m.u}</b><span>Recorde</span></div></div>${graficoLinha(s.map((x) => ({ rotulo: diaMes(x.data), valor: m.valor(x) })), m.u)}</div>
     ${e.sugestao && html`<div class="cartao"><h2>Sugestão: de ${num(e.sugestao.de)} para ${num(e.sugestao.para)} kg</h2><p class="suave">As duas últimas vezes cumpriram todas as séries e repetições. O personal confirma a execução e decide.</p></div>`}
-    <section><h2>Últimos treinos</h2><table><thead><tr><th>Data</th><th class="n">Maior carga</th><th class="n">Repetições</th></tr></thead><tbody>${[...s].reverse().map((x) => html`<tr><td>${data(x.data)}</td><td class="n">${kg(x.carga)}</td><td class="n">${x.series.map((k) => k.reps).join(' / ')}</td></tr>`)}</tbody></table></section>`;
+    <section><h2>Últimos treinos</h2><table><thead><tr><th>Data</th>${m.porKg && html`<th class="n">Maior carga</th>`}<th class="n">${m.repeticoes}</th></tr></thead><tbody>${[...s].reverse().map((x) => html`<tr><td>${data(x.data)}</td>${m.porKg && html`<td class="n">${kg(x.carga)}</td>`}<td class="n">${x.series.map((k) => k.reps).join(' / ')}</td></tr>`)}</tbody></table></section>`;
 }
 
 function corpoSemanal(r, notas, campo) { // campo: função que desenha a caixa de comentário (só no painel do personal)
   return html`<div class="cartao"><div class="quatro"><div class="num"><b>${r.concluidos} de ${r.previstos}</b><span>Treinos concluídos</span></div><div class="num"><b>${r.variacaoVolume === null ? num(r.volume) + ' kg' : sinal(r.variacaoVolume) + '%'}</b><span>${r.variacaoVolume === null ? 'Volume total' : 'Volume de treino'}</span></div><div class="num"><b>${r.recordes}</b><span>${r.recordes === 1 ? 'Recorde pessoal' : 'Recordes pessoais'}</span></div><div class="num"><b>${r.minutos} min</b><span>De treino${r.minutosCardio > 0 && `, e ${r.minutosCardio} min de cardio`}</span></div></div>
       <p class="suave">Volume: ${num(r.volume)} kg nesta semana e ${num(r.volumeAnterior)} kg de ${semanaTexto(r.comparar)}.</p></div>
-    <section><h2>Exercício por exercício</h2><ul class="lista">${r.exercicios.map((e) => html`<li><div class="linha entre"><h3>${e.nome}</h3>${e.variacao ? html`<b>${sinal(e.variacao)}%</b>` : ''}</div><p>${seloSituacao(e)}</p><p class="suave">Esta semana: ${sessaoTexto(e.atual)}<br>Antes: ${sessaoTexto(e.anterior)}</p>${campo ? campo(e) : notas[e.chave] && html`<p class="texto">${notas[e.chave]}</p>`}</li>`)}</ul></section>`;
+    <section><h2>Exercício por exercício</h2><ul class="lista">${r.exercicios.map((e) => html`<li><div class="linha entre"><h3>${e.nome}</h3>${e.variacao ? html`<b>${sinal(e.variacao)}%</b>` : ''}</div><p>${seloSituacao(e)}</p><p class="suave">Esta semana: ${sessaoTexto(e.atual, e.nome)}<br>Antes: ${sessaoTexto(e.anterior, e.nome)}</p>${campo ? campo(e) : notas[e.chave] && html`<p class="texto">${notas[e.chave]}</p>`}</li>`)}</ul></section>`;
 }
 
 function listaAvaliacoes(l, acoes) {
@@ -148,7 +157,7 @@ async function mostrarArte(alvo, canvas, nome) {
 }
 
 function telaConta(cabeca) {
-  pintar(html`${cabeca}<p>Seu login: <b>${estado.usuario.login}</b></p><form class="cartao" id="senha"><h2>Trocar senha</h2><label>Senha atual<input type="password" name="atual" required autocomplete="current-password"></label><label>Nova senha (8 caracteres ou mais)<input type="password" name="nova" required minlength="8" autocomplete="new-password"></label><button type="submit" class="forte">Trocar senha</button></form><button data-sair>Sair</button>`);
+  pintar(html`${cabeca}<p>Seu login: <b>${estado.usuario.login}</b></p><form class="cartao" id="senha"><h2>Trocar senha</h2><label>Senha atual<input type="password" name="atual" required autocomplete="current-password"></label><label>Nova senha (8 caracteres ou mais)<input type="password" name="nova" required minlength="8" autocomplete="new-password"></label><button type="submit" class="forte">Trocar senha</button></form><button data-sair>Sair</button><p class="suave">Ilustrações dos exercícios: <a href="https://repdb.co" rel="nofollow">Exercise data by RepDB (repdb.co)</a></p>`);
   const f = $('#senha');
   aoEnviar(f, 'Trocando…', async () => { const r = await api('conta.trocarSenha', { atual: f.atual.value, nova: f.nova.value }); estado.token = estado.usuario.token = r.token; guardado.gravar('sessao', estado.usuario); f.reset(); avisar('Senha trocada. Outros aparelhos foram desconectados.'); });
 }

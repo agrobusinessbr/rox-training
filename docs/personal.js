@@ -68,8 +68,8 @@ function detalheTreino(id) {
   if (!t) return irPara(`aluno-${ficha.id}`);
   const notas = ficha.comentarios.filter((c) => c.treinoId === id);
   pintar(html`<div><a href="#aluno-${ficha.id}" class="suave">${ficha.nome}</a><h1>${t.nome}</h1><p class="suave">${data(t.data)}, ${t.concluido ? 'concluído' : 'não concluído'}. ${t.seriesFeitas} de ${t.seriesPrevistas} séries, ${num(t.volume)} kg no total${t.minutos && `, ${t.minutos} min`}.</p></div>
-    ${t.exercicios.map((e) => html`<section><div><h2>${e.nome}</h2><p class="suave">Previsto: ${e.series} x ${e.reps}, ${kg(e.carga)}</p></div>
-      ${e.feitas.length ? html`<table><thead><tr><th>Série</th><th class="n">Repetições</th><th class="n">Carga</th></tr></thead><tbody>${e.feitas.map((s) => html`<tr><td>${s.numero}${s.rpe && html` <span class="suave">esforço ${s.rpe}</span>`}</td><td class="n">${s.reps}</td><td class="n">${kg(s.carga)}</td></tr>`)}</tbody></table>` : html`<p>Nenhuma série registrada.</p>`}</section>`)}
+    ${t.exercicios.map((e) => html`<section><div><h2>${e.nome}</h2><p class="suave">Previsto: ${previsto(e)}${cargaPrevista(e) && `, ${cargaPrevista(e)}`}</p></div>
+      ${e.feitas.length ? html`<table><thead><tr><th>Série</th><th class="n">${tempoDe(e.nome)?.rotulo || 'Repetições'}</th><th class="n">Carga</th></tr></thead><tbody>${e.feitas.map((s) => html`<tr><td>${s.numero}${s.rpe && html` <span class="suave">esforço ${s.rpe}</span>`}</td><td class="n">${s.reps}</td><td class="n">${kg(s.carga)}</td></tr>`)}</tbody></table>` : html`<p>Nenhuma série registrada.</p>`}</section>`)}
     <section><h2>Cardio</h2>${t.cardio.length ? t.cardio.map((c) => html`<p>${c.tipo}: ${c.minutos} min, ${INTENSIDADE[c.intensidade].toLowerCase()}</p>`) : html`<p class="suave">Nenhum cardio registrado.</p>`}</section>
     <section><h2>Comentários deste treino</h2>${notas.map((c) => html`<p class="texto">${c.texto}</p>`)}${formComentario()}</section>`);
   ligarComentario(id, () => detalheTreino(id));
@@ -88,32 +88,44 @@ function telaProgramacao() {
 function editarDia(n) {
   const original = ficha.programacao[n - 1];
   if (!original) return irPara(`programacao-${ficha.id}`);
-  const nomes = [...new Set([...ficha.progressao.map((e) => e.nome), ...ficha.programacao.flatMap((d) => d.exercicios.map((e) => e.nome))])].sort();
-  const novo = () => ({ nome: '', series: 3, reps: 12, carga: 0 });
-  const tinha = original.exercicios.length > 0;
-  const d = { nome: original.nome, exercicios: tinha ? original.exercicios.map((e) => ({ ...e })) : [novo()] };
-  const colher = () => {
-    d.nome = $('#dia').nomeDia.value;
-    d.exercicios = $$('.exercicio').map((x) => ({ nome: $('[name=nome]', x).value, series: $('[name=series]', x).value, reps: $('[name=reps]', x).value, carga: $('[name=carga]', x).value }));
-  };
-  const salvar = async (exercicios, msg) => { ficha = await api('personal.salvarDia', { alunoId: ficha.id, dia: n, nome: exercicios.length ? d.nome : '', exercicios }); avisar(msg); irPara(`programacao-${ficha.id}`); };
+  const tinha = original.exercicios.length > 0, vazio = () => ({ grupo: '', sub: '', exercicios: [] });
+  const blocos = tinha ? separarGrupos(original.nome, original.exercicios.map((e) => ({ ...e }))).map((b) => ({ ...b, sub: '' })) : [vazio()];
+  const gruposAntes = nomeDosGrupos(blocos);
+  const colher = () => $$('.exercicio').forEach((x) => { const e = blocos[x.dataset.b].exercicios[x.dataset.e]; ['series', 'reps', 'carga'].forEach((k) => { const c = $(`[name=${k}]`, x); if (c) e[k] = c.value; }); });
+  const salvar = async (nome, exercicios, msg) => { ficha = await api('personal.salvarDia', { alunoId: ficha.id, dia: n, nome, exercicios }); avisar(msg); irPara(`programacao-${ficha.id}`); };
+  const opcoes = (l, valor, vazia) => html`<option value="">${vazia}</option>${l.map((x) => html`<option ${x === valor ? 'selected' : ''}>${x}</option>`)}`;
+  const usado = (nome) => blocos.some((b) => b.exercicios.some((e) => e.nome === nome));
+  const campo = (rotulo, k, e, modo) => html`<label>${rotulo}<input name="${k}" inputmode="${modo}" required autocomplete="off" value="${String(e[k]).replace('.', ',')}"></label>`;
+  const cartaoExercicio = (b, i, e, k) => { const t = tempoDe(e.nome); return html`<div class="exercicio" data-b="${i}" data-e="${k}"><h3>${comMiniatura(e.nome, e.nome)}</h3>
+    <div class="tres">${campo('Séries', 'series', e, 'numeric')}${campo(t ? t.rotulo : 'Repetições', 'reps', e, 'numeric')}${t?.u !== 'min' && campo('Carga (kg)', 'carga', e, 'decimal')}</div>
+    <div class="linha entre">${k ? html`<button type="button" class="leve" data-sobe="${i}-${k}">Mover para cima</button>` : html`<span></span>`}<button type="button" class="leve perigo" data-tira="${i}-${k}">Remover</button></div></div>`; };
   const desenhar = () => {
-    pintar(html`<div><a href="#programacao-${ficha.id}" class="suave">Programação de ${ficha.nome}</a><h1>${DIAS[n]}</h1></div>
-      <form id="dia"><label>Nome do treino<input name="nomeDia" required maxlength="60" value="${d.nome}" placeholder="Ex.: Peito e tríceps"></label>
-      ${d.exercicios.map((e, i) => html`<div class="exercicio"><label>Exercício ${i + 1}<input name="nome" required maxlength="80" list="exercicios" autocomplete="off" value="${e.nome}"></label>
-        <div class="tres"><label>Séries<input name="series" inputmode="numeric" required value="${e.series}"></label><label>Repetições<input name="reps" inputmode="numeric" required value="${e.reps}"></label><label>Carga (kg)<input name="carga" inputmode="decimal" required value="${String(e.carga).replace('.', ',')}"></label></div>
-        <div class="linha entre">${i ? html`<button type="button" class="leve" data-sobe="${i}">Mover para cima</button>` : html`<span></span>`}${d.exercicios.length > 1 && html`<button type="button" class="leve perigo" data-tira="${i}">Remover</button>`}</div></div>`)}
-      <button type="button" id="mais">Adicionar exercício</button><datalist id="exercicios">${nomes.map((x) => html`<option value="${x}">`)}</datalist><p class="suave">Use carga 0 para exercícios com o peso do corpo. Repita o mesmo nome para manter o histórico do exercício.</p>
-      <button type="submit" class="forte grande">Salvar ${DIAS[n].toLowerCase()}</button>${tinha && html`<button type="button" class="leve perigo" id="descanso">Tornar dia de descanso</button>`}</form>`);
-    $('#mais').onclick = () => { colher(); d.exercicios.push(novo()); desenhar(); $$('.exercicio [name=nome]').pop().focus(); };
-    $$('[data-tira]').forEach((b) => { b.onclick = () => { colher(); d.exercicios.splice(b.dataset.tira, 1); desenhar(); }; });
-    $$('[data-sobe]').forEach((b) => { b.onclick = () => { colher(); const i = +b.dataset.sobe; d.exercicios.splice(i - 1, 0, d.exercicios.splice(i, 1)[0]); desenhar(); }; });
-    aoEnviar($('#dia'), 'Salvando…', () => { colher(); return salvar(d.exercicios.map((e) => ({ nome: e.nome, series: lerNumero(e.series), reps: lerNumero(e.reps), carga: lerNumero(e.carga) })), 'Treino salvo.'); });
-    if (tinha) confirmar($('#descanso'), 'Confirmar: apagar o treino deste dia', 'Salvando…', () => salvar([], 'Dia de descanso salvo.'));
+    const cheios = blocos.filter((b) => b.exercicios.length);
+    pintar(html`<div><a href="#programacao-${ficha.id}" class="suave">Programação de ${ficha.nome}</a><h1>${DIAS[n]}</h1>${cheios.length > 0 && html`<p>${nomeDosGrupos(cheios)}</p>`}</div>
+      <form id="dia">${blocos.map((b, i) => { const livres = (EXERCICIOS[b.grupo]?.[b.sub] || []).filter((x) => !usado(x)); return html`<section class="cartao">
+        ${b.exercicios.length ? html`<h2>${b.grupo}</h2>` : html`<label>Grupo muscular<select data-grupo="${i}">${opcoes(Object.keys(EXERCICIOS), b.grupo, 'Escolher grupo')}</select></label>`}
+        ${b.exercicios.map((e, k) => cartaoExercicio(b, i, e, k))}
+        ${EXERCICIOS[b.grupo] && html`<label>Subcategoria<select data-sub="${i}">${opcoes(Object.keys(EXERCICIOS[b.grupo]), b.sub, 'Escolher subcategoria')}</select></label>`}
+        ${b.sub && (livres.length ? html`<label>Exercício<select data-ex="${i}">${opcoes(livres, '', 'Escolher e adicionar')}</select></label>` : html`<p class="suave">Todos os exercícios desta subcategoria já estão no treino.</p>`)}
+        ${blocos.length > 1 && html`<div><button type="button" class="leve perigo" data-some="${i}">Remover ${b.grupo ? b.grupo.toLowerCase() : 'este grupo'}</button></div>`}</section>`; })}
+      ${blocos.at(-1).exercicios.length > 0 && html`<button type="button" id="combinar">Combinar treino +</button>`}
+      ${cheios.length > 0 && html`<p class="suave">Use carga 0 para exercícios com o peso do corpo.</p><button type="submit" class="forte grande">Salvar ${DIAS[n].toLowerCase()}</button>`}${tinha && html`<button type="button" class="leve perigo" id="descanso">Tornar dia de descanso</button>`}</form>`);
+    const mudar = (sel, ev, f) => $$(`[data-${sel}]`).forEach((c) => { c[ev] = () => { colher(); const y = scrollY; const foco = f(...c.dataset[sel].split('-').map(Number), c.value); desenhar(); scrollTo(0, y); if (foco) $(foco)?.focus({ preventScroll: true }); }; });
+    mudar('grupo', 'onchange', (i, v) => { blocos[i].grupo = v; const subs = Object.keys(EXERCICIOS[v] || {}); blocos[i].sub = subs.length === 1 ? subs[0] : ''; return `[data-sub="${i}"]`; });
+    mudar('sub', 'onchange', (i, v) => { blocos[i].sub = v; return `[data-ex="${i}"]`; });
+    mudar('ex', 'onchange', (i, v) => { if (v) blocos[i].exercicios.push({ nome: v, ...(tempoDe(v)?.padrao || { series: 3, reps: 12, carga: 0 }) }); return `[data-ex="${i}"]`; });
+    mudar('tira', 'onclick', (i, k) => { blocos[i].exercicios.splice(k, 1); });
+    mudar('sobe', 'onclick', (i, k) => { const l = blocos[i].exercicios; l.splice(k - 1, 0, l.splice(k, 1)[0]); });
+    mudar('some', 'onclick', (i) => { blocos.splice(i, 1); });
+    if ($('#combinar')) $('#combinar').onclick = () => { colher(); blocos.push(vazio()); desenhar(); const g = $(`[data-grupo="${blocos.length - 1}"]`); g.focus(); g.scrollIntoView({ block: 'center' }); };
+    if (cheios.length) aoEnviar($('#dia'), 'Salvando…', () => {
+      colher(); const nome = nomeDosGrupos(cheios);
+      return salvar(tinha && nome === gruposAntes ? original.nome : nome, cheios.flatMap((b) => b.exercicios).map((e) => ({ nome: e.nome, series: lerNumero(e.series), reps: lerNumero(e.reps), carga: lerNumero(e.carga) })), 'Treino salvo.');
+    });
+    if (tinha) confirmar($('#descanso'), 'Confirmar: apagar o treino deste dia', 'Salvando…', () => salvar('', [], 'Dia de descanso salvo.'));
   };
   desenhar();
 }
-
 
 // ---------- relatório semanal ----------
 async function telaSemanal(seg) {
