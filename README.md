@@ -30,7 +30,7 @@ Diferenças em relação ao roteiro, para simplificar:
 
 ## Regras de evolução
 
-1. **Histórico por exercício**, pelo nome (sem diferenciar acento e maiúscula). Mudar a programação não apaga nada. Escreva sempre o mesmo nome; o campo sugere os já usados.
+1. **Histórico por exercício**, pelo nome. Mudar a programação não apaga nada. O personal escolhe no menu Grupo muscular > Subcategoria > Exercício, que fica em `docs/exercicios.js`. Cardio é medido em minutos e pranchas em segundos.
 2. **Comparação semanal** de segunda a domingo, usando a melhor sessão de cada exercício. Situações: mais carga, mais repetições, mais carga com menos repetições, estável, menos repetições (queda acima de 10%), menos carga, não realizado e primeiro registro.
 3. **Exercício trocado pelo personal** não aparece como perda.
 4. **Recorde** é a maior carga já registrada no exercício, comparada ao histórico anterior.
@@ -72,6 +72,10 @@ Ao mudar o código do Apps Script, use **Gerenciar implantações > Editar > Nov
 - Não edite a coluna `id` nem mude a ordem das colunas ou das linhas.
 - Serve bem a um piloto com algumas dezenas de alunos. Com muitas dezenas de milhares de séries, fica lento e é hora de um banco de dados.
 
+## Créditos
+
+Ilustrações dos exercícios: [Exercise data by RepDB (repdb.co)](https://repdb.co). Uso permitido dentro do app, com este crédito visível; as imagens não podem ser redistribuídas como acervo nem usadas em IA generativa. O crédito também aparece na tela Conta.
+
 ## Testes
 
-`node --test testes/rox.test.js testes/dieta.test.js` (Node 20 ou mais novo, sem instalar nada). `node demo/montar.js` gera a demonstração em `docs/demo/`.
+`node --test testes/rox.test.js testes/dieta.test.js testes/exercicios.test.js` (Node 20 ou mais novo, sem instalar nada). `node demo/montar.js` gera a demonstração em `docs/demo/`.
